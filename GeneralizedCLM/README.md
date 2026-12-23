@@ -108,7 +108,7 @@ The main entry point is [`Blowup.lean`](Blowup.lean), which defines the explicit
 
 The two facts about the Poisson kernel are `isHilbertPair_deriv_poisson` and `hasHilbertPV_deriv_poisson` of PDEAtlas, and the translation is `IsClassicalSolutionOn.translate` of PDEAtlas. The proof uses no certified computation.
 
-If you'd like to check the translation yourself, the module text at the top of `Blowup.lean` has a table that sets each formula of the two papers against its Lean counterpart. (LeanPDE there means PDEAtlas, under its Lake package name.)
+If you'd like to check the translation yourself, the module text at the top of `Blowup.lean` has a table that sets each formula of the two papers against its Lean counterpart. (LeanPDE there means PDEAtlas, under its old name.)
 
 ## Understanding the constants
 

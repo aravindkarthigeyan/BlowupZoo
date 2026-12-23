@@ -181,7 +181,7 @@ a computation on paper in the proof in words, and $\pi$ exceeds it by less than 
 | [`Blowup.lean`](Blowup.lean) | The theorems and the sine data | Theorem 2.1 |
 | [`Constants.lean`](Constants.lean) | The numbers of the lifespan in the web of constants | (4.9) |
 
-Begin with the module text at the head of `Blowup.lean`. NB: LeanPDE, in the module texts, is the Lake package of PDEAtlas.
+Begin with the module text at the head of `Blowup.lean`. NB: LeanPDE, in the module texts, is the old name of PDEAtlas.
 
 To build this part of the library:
 

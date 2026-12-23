@@ -132,7 +132,7 @@ The propagation rounds the values it proves outward to nine digits. From the slo
 | [`Constants.lean`](Constants.lean) | The numbers of the two data and their relations in the web of constants |
 | [`SineExpCosLower.txt`](SineExpCosLower.txt) | The certificate for the lower bound on the slope of the second datum |
 
-Read the module text at the top of `Blowup.lean` first. It refers to PDEAtlas by its Lake package name, LeanPDE.
+Read the module text at the top of `Blowup.lean` first. It refers to PDEAtlas by its old name, LeanPDE.
 
 To build this part of the library:
 

@@ -1,6 +1,6 @@
-# Level 5: Forced Boussinesq for every buoyancy constant
+# Level 5: The forced, inviscid 2D Boussinesq equations on ℝ² for every buoyancy constant
 
-[`Boundary/`](Boundary/README.md) has the blowup at the boundary after Chen and Hou, for the 2D Boussinesq equations in the half-plane, conditional on stated numerical bounds. The rest of this folder is the forced blowup of Alpöge and Buckmaster, and this page is about it.
+[`Boundary/`](Boundary/README.md) has the blowup at the boundary after Chen and Hou, for the inviscid, unforced 2D Boussinesq equations in the upper half-plane, conditional on stated numerical bounds. The rest of this folder is the forced blowup of Alpöge and Buckmaster, and this page is about it.
 
 The temperature of the Boussinesq system appeared at level 4.5 only through a one-dimensional model at the wall. Here we have the planar system itself, with a buoyancy constant $\kappa$ in front of the temperature. Does the blowup depend on how strong the buoyancy is? The planar Boussinesq system with buoyancy constant $\kappa$ couples a temperature $\theta$, a velocity $u$ and a pressure $p$,
 

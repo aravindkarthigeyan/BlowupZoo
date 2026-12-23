@@ -1,4 +1,4 @@
-# Level 7: The forced Navier–Stokes equations
+# Level 7: The forced 3D Navier–Stokes equations, on ℝ³ and on the torus
 
 The fluids of [level 6](../Euler/README.md) and level 6.5 have no viscosity. Level 7 adds viscosity and allows a force. With viscosity $\nu>0$ and a force $f$, the Navier–Stokes equations on $\mathbb{R}^3$ are
 
@@ -137,7 +137,7 @@ The routine calculations use SymLean's `cas` tactic. It proves derivatives and i
 
 ## Navigating the formalization
 
-Start with [`Outline.lean`](Outline.lean). Each step folder has a file of the same name that states the main result of the step and describes its subfolders. Where the texts at the head of these files say LeanPDE, they mean PDEAtlas, by the name of its Lake package. Shared lemmas of this proof and of the Euler proof are in [`Core/`](../Core/README.md).
+Start with [`Outline.lean`](Outline.lean). Each step folder has a file of the same name that states the main result of the step and describes its subfolders. Where the texts at the head of these files say LeanPDE, they mean PDEAtlas, by its old name. Shared lemmas of this proof and of the Euler proof are in [`Core/`](../Core/README.md).
 
 | Folder or file | Contents | Paper |
 |---|---|---|

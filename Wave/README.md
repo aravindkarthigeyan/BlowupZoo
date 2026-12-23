@@ -163,7 +163,7 @@ Even so, we bound the energy and the integral of the smooth bump through the lar
 | [`Lifespan.lean`](Lifespan.lean) | Levine's lifespan bound with the energy, for every potential |
 | [`Constants.lean`](Constants.lean) | The numbers of the level in the web of constants |
 
-On the Lean side, the module text at the top of `Blowup.lean` is the natural first read, tables included. In that text LeanPDE stands for PDEAtlas, after the name of its Lake package.
+On the Lean side, the module text at the top of `Blowup.lean` is the natural first read, tables included. In that text LeanPDE stands for PDEAtlas, under its old name.
 
 To build this part of the library:
 

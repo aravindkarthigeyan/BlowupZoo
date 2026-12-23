@@ -106,7 +106,7 @@ The value of $T$ is sharper than the enclosure it starts from. That enclosure of
 | [`Blowup.lean`](Blowup.lean) | The theorem `PowerODE.blowup`, the example `blowupTime_five_quarters_two`, and how the blowup time depends on $p$ and $u_0$ |
 | [`Constants.lean`](Constants.lean) | The constants of the example in the web of constants, with the relations between them |
 
-I'd start with the module text at the top of `Blowup.lean`. It calls PDEAtlas LeanPDE, the name of its Lake package.
+I'd start with the module text at the top of `Blowup.lean`. It calls PDEAtlas LeanPDE, its old name.
 
 To build this part of the library:
 

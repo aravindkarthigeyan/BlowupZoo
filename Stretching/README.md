@@ -83,9 +83,9 @@ Everything is in [`Blowup.lean`](Blowup.lean), on top of two facts of PDEAtlas a
 | The conjugate Poisson kernel is the Hilbert transform of the Poisson kernel | `isHilbertPair_poisson` (PDEAtlas) |
 | $H^2=-1$ rotates a Hilbert pair | `IsHilbertPair.rotate` (PDEAtlas) |
 | $u_x$ is the Hilbert transform of $\omega$ | [`isHilbertPair`](Blowup.lean#L111) |
-| The classical solution for $0\leq t<T$, where $b(t)>0$ | [`isClassicalSolutionOn`](Blowup.lean#L123) |
-| $\lvert\omega(\cdot,t)\rvert$ has maximum $A/(2b)$, at $x=b$ | [`isGreatest_abs_vorticity`](Blowup.lean#L155) |
-| $A/(2b)$ is the level 0 solution $w(t)$ | [`solution_two_eq`](Blowup.lean#L146) |
+| The classical solution for $0\leq t<T$, where $b(t)>0$ | [`isClassicalSolutionOn`](Blowup.lean#L124) |
+| $\lvert\omega(\cdot,t)\rvert$ has maximum $A/(2b)$, at $x=b$ | [`isGreatest_abs_vorticity`](Blowup.lean#L156) |
+| $A/(2b)$ is the level 0 solution $w(t)$ | [`solution_two_eq`](Blowup.lean#L147) |
 | The five properties together | `Stretching.blowup` |
 
 The proof of `Stretching.blowup` uses no certified computation. The time derivative of $\omega$ and the identity for $w$ are proved by `cas`, the computer algebra tactic of [SymLean](https://github.com/lean-dojo/SymLean). The other algebra is closed by tactics of Mathlib.
@@ -115,7 +115,7 @@ The four numbers are exact for this family, but the web records one-sided bounds
 | [`Blowup.lean`](Blowup.lean) | The explicit fields, the steps above and `Stretching.blowup` |
 | [`Constants.lean`](Constants.lean) | The blowup time, the rates of the vorticity and of the velocity gradient at the origin and the bound of the velocity in the web of constants |
 
-The whole proof is in one file, so the module text at the top of `Blowup.lean` is the obvious way in. Don't be thrown by LeanPDE there: it's the Lake package of PDEAtlas.
+The whole proof is in one file, so the module text at the top of `Blowup.lean` is the obvious way in. Don't be thrown by LeanPDE there: it's the old name of PDEAtlas.
 
 To build this part of the library:
 

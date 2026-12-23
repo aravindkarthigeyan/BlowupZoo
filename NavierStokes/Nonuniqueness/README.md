@@ -1,4 +1,4 @@
-# Level 8: Nonuniqueness for the Navier–Stokes equations
+# Level 8: Nonuniqueness for the unforced 3D Navier–Stokes equations on ℝ³
 
 At level 7 a force drives smooth solutions of the Navier–Stokes equations to break down. Weak solutions, on the other hand, exist for all time. Are they at least determined by their initial velocity? Leray proved that every divergence-free initial velocity of finite energy has a weak solution of the equations
 
@@ -168,7 +168,7 @@ The stored numbers are binary64 words or integers on dyadic grids, and Lean deco
 
 [`Computation/`](Computation) holds the data written by the programs that extracted the published data, computed the refined candidate, the eigenpairs and the fields, and proposed the tables and bounds. Lean trusts none of these programs: every table, row and bound that they propose is checked by Lean. The programs themselves are in the [Zenodo archive of the paper](https://doi.org/10.5281/zenodo.24760820).
 
-Much of the analysis is developed in [PDEAtlas](https://github.com/lean-dojo/PDEAtlas): the self-similar semigroup and its spectral splitting, the Stokes modes of the ball, Schauder's fixed point theorem and the regularity of stationary profiles. (In the module texts it goes by LeanPDE, the name of its Lake package.)
+Much of the analysis is developed in [PDEAtlas](https://github.com/lean-dojo/PDEAtlas): the self-similar semigroup and its spectral splitting, the Stokes modes of the ball, Schauder's fixed point theorem and the regularity of stationary profiles. (In the module texts it goes by LeanPDE, its old name.)
 
 ## Understanding the constants
 

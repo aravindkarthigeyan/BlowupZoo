@@ -1,4 +1,4 @@
-# Level 5: Forced Boussinesq from an explicit datum
+# Level 5: The forced, inviscid 2D Boussinesq equations on ℝ² from an explicit datum
 
 At level 4.5 the transported field $\theta$ of the Hou–Luo model stood for the temperature of the Boussinesq system in a half-plane, seen only at the wall. Here we keep the whole plane and let a force act on the fluid. The planar Boussinesq system couples a temperature $\theta$, a velocity $u$ and a pressure $p$,
 

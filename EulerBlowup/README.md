@@ -1,6 +1,6 @@
-# Level 6: The forced Euler equations
+# Level 6: The forced 3D Euler equations on ℝ³
 
-Apart from [`Boundary/`](Boundary/README.md), which has the blowup at the boundary after Chen and Hou for the 3D axisymmetric Euler equations in a cylinder, conditional on stated numerical bounds, this folder and this README are about the forced blowup of Alpöge and Buckmaster.
+Apart from [`Boundary/`](Boundary/README.md), which has the blowup at the boundary after Chen and Hou for the inviscid, unforced 3D axisymmetric Euler equations with swirl in a periodic cylinder with a solid wall, conditional on stated numerical bounds, this folder and this README are about the forced blowup of Alpöge and Buckmaster.
 
 Level 5 built smooth forced blowups for the Boussinesq system in the plane, from towers of layers of growing frequency. Can such a tower be carried into three dimensions? With a force $f$, the incompressible Euler equations on $\mathbb R^3$ are
 
@@ -100,12 +100,12 @@ The main entry point is [`Outline.lean`](Outline.lean), which tells the proof in
 | Bounds for the older layers during a stage | [`theoremR_ring`](TowerEstimates/Conclusion.lean#L319) |
 | The whole tower, by induction | [`towerExists_ring`](Tower/Gluing.lean#L1365) |
 | A ring design at every radius $r_0\ge4$ | [`ringDesignExists`](SolutionConstruction/TimeRegularity/Design.lean#L1159) |
-| The Biot–Savart velocity, read back in the half-plane, is the velocity law of the design | [`kaxiFacts`](Ring3D/Potential.lean#L1044) |
-| The force, from the residuals of the design | [`polPair_exists`](Ring3D/Assembly.lean#L142) |
-| The pressure, for which the equations hold | [`designed_classical3`](Ring3D/Assembly.lean#L767) |
+| The Biot–Savart velocity, read back in the half-plane, is the velocity law of the design | [`kaxiFacts`](Ring3D/Potential.lean#L1043) |
+| The force, from the residuals of the design | [`polPair_exists`](Ring3D/Assembly.lean#L143) |
+| The pressure, for which the equations hold | [`designed_classical3`](Ring3D/Assembly.lean#L768) |
 | The divergent time integral of the vorticity | [`readout_bkm3`](Ring3D/Readout.lean#L316) |
 | Uniqueness in the Lipschitz class | [`uniqueness_lipschitz3`](Ring3D/Uniqueness.lean#L809) |
-| Every smaller radius, by scaling | [`statementAt_rescale`](Ring3D/Rescale.lean#L583) |
+| Every smaller radius, by scaling | [`statementAt_rescale`](Ring3D/Rescale.lean#L584) |
 | The lift to space of a ring design | [`theorem01prime_of_design'`](Outline.lean#L305) |
 | The ring theorem, with the landing windows as its hypothesis | [`theorem01prime`](Outline.lean#L399) |
 

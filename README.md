@@ -29,9 +29,9 @@ proves, on the ladder and beside it:
   global smooth solution: on $\mathbb{R}^3$ none of bounded energy, and on the torus none that is periodic. The
   statements are worded after alternatives (C) and (D) of the Clay problem, and the proof is OpenAI's
   ([`NavierStokes/`](NavierStokes/README.md)). Whether they settle the prize problem is for the Clay Institute to judge.
-- **Navier–Stokes nonuniqueness.** One initial velocity with infinitely many Leray–Hopf solutions on $[0, 1]$, without
-  any force. Lean proves Theorem 1 of Hou, Wang and Yang as the paper prints it, its last sentence included, because the
-  Prodi–Serrin uniqueness theorem that this sentence rests on is proved as well, in the library
+- **Navier–Stokes nonuniqueness.** One initial velocity on $\mathbb{R}^3$ with infinitely many Leray–Hopf solutions on
+  $[0, 1]$, without any force. Lean proves Theorem 1 of Hou, Wang and Yang as the paper prints it, its last sentence
+  included, because the Prodi–Serrin uniqueness theorem that this sentence rests on is proved as well, in the library
   `NavierStokesNonuniquenessExact`. The library of level 8, `NavierStokesNonuniqueness`, takes that theorem as a
   hypothesis for the sentence ([`NavierStokes/Nonuniqueness/`](NavierStokes/Nonuniqueness/README.md)). How it was
   checked, with the commits, commands, axioms and Comparator results, is in
@@ -48,14 +48,14 @@ proves, on the ladder and beside it:
   Euler equations of an integral whose integrand is analytic in the map and its gradient; that it minimizes the
   integral is not proved here ([`Elliptic/`](Elliptic/README.md)).
 - **Euler.** Blowup without a force on $\mathbb{R}^3$, from OpenAI's proof ([`Euler/`](Euler/README.md)), and on the
-  torus, by Alpöge, Buckmaster and Coiculescu ([`Euler/Torus/`](Euler/Torus/README.md)). Blowup with a smooth force,
-  by Alpöge and Buckmaster ([`EulerBlowup/`](EulerBlowup/README.md)). For the inviscid, unforced 3D axisymmetric Euler
-  equations with swirl in a periodic cylinder with a solid wall, Chen and Hou's theorems are implications: from the
-  stated bounds they give stability and blowup for smooth data with axial reflection symmetry
+  torus, by Alpöge, Buckmaster and Coiculescu ([`Euler/Torus/`](Euler/Torus/README.md)). Blowup with a smooth force
+  on $\mathbb{R}^3$, by Alpöge and Buckmaster ([`EulerBlowup/`](EulerBlowup/README.md)). For the inviscid, unforced
+  3D axisymmetric Euler equations with swirl in a periodic cylinder with a solid wall, Chen and Hou's theorems are
+  implications: from the stated bounds they give stability and blowup for smooth data with axial reflection symmetry
   ([`EulerBlowup/Boundary/`](EulerBlowup/Boundary/README.md)).
-- **Boussinesq.** Blowup with a smooth force, by Alpöge and Buckmaster, from an explicit datum
-  ([`AffineCore/`](AffineCore/README.md)) and for every buoyancy constant $\kappa > 0$
-  ([`BoussinesqBlowup/`](BoussinesqBlowup/README.md)). For the inviscid, unforced 2D Boussinesq equations in the upper
+- **Boussinesq.** For the inviscid 2D Boussinesq equations on $\mathbb{R}^2$, blowup with a smooth force, by Alpöge
+  and Buckmaster, from an explicit datum ([`AffineCore/`](AffineCore/README.md)) and for every buoyancy constant
+  $\kappa > 0$ ([`BoussinesqBlowup/`](BoussinesqBlowup/README.md)). For the inviscid, unforced 2D Boussinesq equations in the upper
   half-plane, Chen and Hou's theorems give stability and blowup under stated bounds; the vorticity is odd and the
   temperature even in the horizontal coordinate ([`BoussinesqBlowup/Boundary/`](BoussinesqBlowup/Boundary/README.md)).
 - **Classical examples and one-dimensional models.** The ODE $u' = u^p$ ([`PowerODE/`](PowerODE/README.md)), the inviscid
@@ -325,16 +325,16 @@ lake comparator --config ComparatorChallenges/NavierStokes.json
 | 3.5 | the generalized Constantin–Lax–Majda model with $a = 1/2$ | [`GeneralizedCLM/`](GeneralizedCLM/README.md) | [`GeneralizedCLM.blowup`](GeneralizedCLM/Blowup.lean) |
 | 4 | the De Gregorio model | [`DeGregorio/`](DeGregorio/README.md) | [`DeGregorio.blowup`](DeGregorio/Outline.lean) |
 | 4.5 | the Hou–Luo model on the circle | [`HouLuo/`](HouLuo/README.md) | [`HouLuo.blowup`, `HouLuo.lifespan_lt`, `HouLuo.exists_blowup`](HouLuo/Blowup.lean) |
-| 5 | forced Boussinesq from an explicit datum | [`AffineCore/`](AffineCore/README.md) | [`forced_boussinesq_affine_core_blowup`](AffineCore/Solution.lean) |
-| 5 | forced Boussinesq | [`BoussinesqBlowup/`](BoussinesqBlowup/README.md) | [`boussinesq_smooth_force_blowup`](BoussinesqBlowup/Solution.lean) |
-| 6 | forced Euler | [`EulerBlowup/`](EulerBlowup/README.md) | [`euler_smooth_force_blowup`](EulerBlowup/Solution.lean) |
-| 6 | unforced Euler | [`Euler/`](Euler/README.md) | [`Euler.exists_compact_smooth_euler_singularity`](Euler/Comparator/Solution.lean) |
-| 6 | unforced Euler on the torus | [`Euler/Torus/`](Euler/Torus/README.md) | [`TorusEuler.finiteTimeSingularity`](Euler/Torus/FiniteTimeSingularity.lean) |
+| 5 | the forced, inviscid 2D Boussinesq equations on $\mathbb{R}^2$ from an explicit datum | [`AffineCore/`](AffineCore/README.md) | [`forced_boussinesq_affine_core_blowup`](AffineCore/Solution.lean) |
+| 5 | the forced, inviscid 2D Boussinesq equations on $\mathbb{R}^2$ | [`BoussinesqBlowup/`](BoussinesqBlowup/README.md) | [`boussinesq_smooth_force_blowup`](BoussinesqBlowup/Solution.lean) |
+| 6 | the forced 3D Euler equations on $\mathbb{R}^3$ | [`EulerBlowup/`](EulerBlowup/README.md) | [`euler_smooth_force_blowup`](EulerBlowup/Solution.lean) |
+| 6 | the unforced 3D Euler equations on $\mathbb{R}^3$ | [`Euler/`](Euler/README.md) | [`Euler.exists_compact_smooth_euler_singularity`](Euler/Comparator/Solution.lean) |
+| 6 | the unforced 3D Euler equations on the torus | [`Euler/Torus/`](Euler/Torus/README.md) | [`TorusEuler.finiteTimeSingularity`](Euler/Torus/FiniteTimeSingularity.lean) |
 | 6.5 | Inviscid, unforced 2D Boussinesq equations in the upper half-plane with horizontal reflection symmetry ([conditional](BoussinesqBlowup/Boundary/README.md)) | [`BoussinesqBlowup/Boundary/`](BoussinesqBlowup/Boundary/README.md) | [`Boussinesq.BoundaryBlowup.blowupFromBounds`, `stabilityFromBounds`, `finiteRankStabilityFromBounds`](BoussinesqBlowup/Boundary/Outline.lean) |
 | 6.5 | Inviscid, unforced 3D axisymmetric Euler equations with swirl in a periodic cylinder with a solid wall and axial reflection symmetry ([conditional](EulerBlowup/Boundary/README.md)) | [`EulerBlowup/Boundary/`](EulerBlowup/Boundary/README.md) | [`Euler.BoundaryBlowup.blowupFromBounds`, `stabilityFromBounds`](EulerBlowup/Boundary/Outline.lean) |
-| 7 | forced Navier–Stokes | [`NavierStokes/`](NavierStokes/README.md) | [`NavierStokes.Comparator.navier_stokes_breakdown_R3`, `NavierStokes.Comparator.navier_stokes_breakdown_periodic`](NavierStokes/Comparator/Solution.lean) |
-| 8 | Navier–Stokes nonuniqueness | [`NavierStokes/Nonuniqueness/`](NavierStokes/Nonuniqueness/README.md) | [`NavierStokes.nonuniqueness`](NavierStokes/Nonuniqueness.lean) |
-| 9 | unforced Navier–Stokes (proved in Lean from a certificate that is not released yet, [the fifteen conditions](https://lean-dojo.github.io/BlowupZoo/ladder/assumptions/unforced-navier-stokes.html)) | [`NavierStokes/Unforced/`](NavierStokes/Unforced/README.md) | [`NavierStokes.Unforced.breakdown_of_extendedCertificate`, `NavierStokes.Unforced.breakdown_of_cellSystem`, `NavierStokes.Unforced.clay_of_cellSystem`](NavierStokes/Unforced/Outline.lean) |
+| 7 | the forced 3D Navier–Stokes equations on $\mathbb{R}^3$ and on the torus | [`NavierStokes/`](NavierStokes/README.md) | [`NavierStokes.Comparator.navier_stokes_breakdown_R3`, `NavierStokes.Comparator.navier_stokes_breakdown_periodic`](NavierStokes/Comparator/Solution.lean) |
+| 8 | nonuniqueness for the unforced 3D Navier–Stokes equations on $\mathbb{R}^3$ | [`NavierStokes/Nonuniqueness/`](NavierStokes/Nonuniqueness/README.md) | [`NavierStokes.nonuniqueness`](NavierStokes/Nonuniqueness.lean) |
+| 9 | the unforced 3D Navier–Stokes equations on $\mathbb{R}^3$ and on the torus (proved in Lean from a certificate that is not released yet, [the fifteen conditions](https://lean-dojo.github.io/BlowupZoo/ladder/assumptions/unforced-navier-stokes.html)) | [`NavierStokes/Unforced/`](NavierStokes/Unforced/README.md) | [`NavierStokes.Unforced.breakdown_of_extendedCertificate`, `NavierStokes.Unforced.breakdown_of_cellSystem`, `NavierStokes.Unforced.clay_of_cellSystem`](NavierStokes/Unforced/Outline.lean) |
 
 </details>
 

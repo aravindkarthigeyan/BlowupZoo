@@ -1,6 +1,6 @@
-# Core: general lemmas used by the proofs of levels 4, 6, 7 and 9
+# Core: general lemmas used by the proofs of levels 4, 6, 6.5, 7 and 9
 
-The blowup proofs for the Euler and Navier–Stokes equations share some mathematics that has nothing to do with fluids, and this folder collects some of it: calculus on intervals, bounds for iterated derivatives, the curl on $\mathbb{R}^3$, differentiation under the integral, one inequality for quotients, the reflection in a line, and six certified numerical constants. It is not a level of the ladder, and it proves no theorem about a fluid equation.
+The blowup proofs for the Euler and Navier–Stokes equations share some mathematics that has nothing to do with fluids, and this folder collects some of it: calculus on intervals, bounds for iterated derivatives, the curl on $\mathbb{R}^3$, differentiation under the integral, one inequality for quotients, the reflection in a line, the cell of a mesh that holds a point, and six certified numerical constants. It is not a level of the ladder, and it proves no theorem about a fluid equation.
 
 The modules (a module is one Lean file) are small, and their lemmas are general. Two of them settle a point that two proofs used to settle separately. The torus Euler proof and the forced Navier–Stokes proof each proved for themselves that dividing by a number that is at least one doesn't increase the absolute value. The Euler proofs on $\mathbb{R}^3$ and on the torus each proved that the reflection in a line keeps the norm. We state each of these once.
 
@@ -12,11 +12,11 @@ From this folder, the Navier–Stokes library without a force imports only
 
 ## Where the lemmas come from
 
-Every module of the folder except `Geometry/LineReflection.lean`, `Integration/EndpointFlux.lean` and `Algebra/AbsDiv.lean` comes from the folder `Core/` of OpenAI's [NavierStokesAndEuler](https://github.com/openai/NavierStokesAndEuler), the repository of the proofs in [`Euler/`](../Euler/README.md) and [`NavierStokes/`](../NavierStokes/README.md). Each of them carries a notice that it was modified from that repository. Of these modules, `Calculus/Spatial.lean`, `Calculus/SpatialCurl.lean`, `Integration/ParameterIntegral.lean` and `Topology/ContinuousMap.lean` use PDEAtlas, and `Numerics/CertifiedBounds.lean` uses SymLean and FloatLib. The others import only Mathlib.
+Every module of the folder except `Geometry/LineReflection.lean`, `Integration/EndpointFlux.lean`, `Algebra/AbsDiv.lean` and `Numerics/MeshIndex.lean` comes from the folder `Core/` of OpenAI's [NavierStokesAndEuler](https://github.com/openai/NavierStokesAndEuler), the repository of the proofs in [`Euler/`](../Euler/README.md) and [`NavierStokes/`](../NavierStokes/README.md). Each of them carries a notice that it was modified from that repository. Of these modules, `Calculus/Spatial.lean`, `Calculus/SpatialCurl.lean`, `Integration/ParameterIntegral.lean` and `Topology/ContinuousMap.lean` use PDEAtlas, and `Numerics/CertifiedBounds.lean` uses SymLean and FloatLib. The others import only Mathlib.
 
 [`Geometry/LineReflection.lean`](Geometry/LineReflection.lean) carries the same notice, but its lemma and the proof were in [`Euler/Packets/`](../Euler/Packets) of that repository. Here the proofs on $\mathbb{R}^3$ and on the torus both import the module.
 
-The other two modules carry no such notice. [`Integration/EndpointFlux.lean`](Integration/EndpointFlux.lean) uses PDEAtlas and is imported by the De Gregorio proof only. [`Algebra/AbsDiv.lean`](Algebra/AbsDiv.lean) imports only Mathlib and holds one lemma, `Core.abs_div_le_abs_of_one_le`, the one on quotients that the Navier–Stokes proof and the torus Euler proof both use.
+The other three modules carry no such notice. [`Integration/EndpointFlux.lean`](Integration/EndpointFlux.lean) uses PDEAtlas and is imported by the De Gregorio proof only. [`Algebra/AbsDiv.lean`](Algebra/AbsDiv.lean) imports only Mathlib and holds one lemma, `Core.abs_div_le_abs_of_one_le`, the one on quotients that the Navier–Stokes proof and the torus Euler proof both use. [`Numerics/MeshIndex.lean`](Numerics/MeshIndex.lean) uses PDEAtlas and is imported only by the cell checks of the boundary blowup for the Boussinesq equations.
 
 ## What each file holds
 
@@ -34,6 +34,7 @@ The other two modules carry no such notice. [`Integration/EndpointFlux.lean`](In
 | [`Integration/EndpointFlux.lean`](Integration/EndpointFlux.lean) | For a continuous function with a weak derivative in $L^2$, the squared increment divided by the distance to an endpoint tends to zero | DeGregorio |
 | [`Integration/ParameterIntegral.lean`](Integration/ParameterIntegral.lean) | Differentiation under the integral sign, for integrands that are smooth jointly in the parameter and the integration variable | NavierStokes (also the library without a force, for the continuity of a slice) |
 | [`Numerics/CertifiedBounds.lean`](Numerics/CertifiedBounds.lean) | Six numerical constants of the Euler and Navier–Stokes proofs | Euler, NavierStokes |
+| [`Numerics/MeshIndex.lean`](Numerics/MeshIndex.lean) | The index of the cell of a mesh that holds a point | BoussinesqBlowup (the boundary blowup) |
 | [`Topology/ContinuousMap.lean`](Topology/ContinuousMap.lean) | Bounds in the supremum norm for bilinear operations on continuous functions on a compact space | Euler, NavierStokes |
 
 The last column lists the folders with a module that imports the file directly. The folders `Euler/Original/` and `NavierStokes/Original/` are counted with `Euler` and `NavierStokes`, the torus proof is in `Euler/Torus/`, and the library without a force is in `NavierStokes/Unforced/`.

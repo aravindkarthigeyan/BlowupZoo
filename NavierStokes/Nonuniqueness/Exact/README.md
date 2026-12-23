@@ -2,8 +2,8 @@
 
 This folder formalizes [arXiv:2509.25116v3](https://arxiv.org/abs/2509.25116v3) of T. Y. Hou, Y. Wang and C. Yang the
 way the paper proves it, with the constants of the authors' data of November 2026. Theorems 1 and 2 hold for these data with no hypothesis (`Candidates/Nonuniqueness.lean`). The existing proof of this level
-(`NavierStokes/Nonuniqueness/`, everything outside `Exact/` and `ExactCert/`) takes its own route to the same theorem, the determinant construction. The folder boundary is not the boundary of the dependencies: the proof of Theorems 1 and 2 also uses modules of that proof in `../Ball/`, `../Profile/` and `../Determinant/`, among them, through `EvenInteraction.evenKernel_valid` (`../ExactCert/Interaction/Instance.lean`), level 8's checks of its stored even fields. General mathematics that the paper's route needs is in PDEAtlas, or in `Upstream/`, written in the namespaces of the library it belongs to. The build uses Mathlib v4.37.0 and the commits of PDEAtlas, SymLean and FloatLib that `lake-manifest.json` pins. PDEAtlas at the pinned commit (`69b65dd0`, since the release of 6 December, `c11d50e0` before it) holds 135 modules that were first written in `Upstream/PDEAtlas/`. `Upstream/` has 254 modules left, 200 for
-PDEAtlas and 54 for SymLean; see "The move to PDEAtlas" under "Methods and trusted items". Of the 8,468 sections "What stays open" in the module notes of `Exact/` and `ExactCert/`, 2,246 do not begin with "Nothing". Most of these say what one module leaves to other modules, not a step that no module proves.
+(`NavierStokes/Nonuniqueness/`, everything outside `Exact/` and `ExactCert/`) takes its own route to the same theorem, the determinant construction. The folder boundary is not the boundary of the dependencies: the proof of Theorems 1 and 2 also uses modules of that proof in `../Ball/`, `../Profile/` and `../Determinant/`, among them, through `EvenInteraction.evenKernel_valid` (`../ExactCert/Interaction/Instance.lean`), level 8's checks of its stored even fields. General mathematics that the paper's route needs is in PDEAtlas, or in `Upstream/`, written in the namespaces of the library it belongs to. The build uses Mathlib v4.37.0 and the commits of PDEAtlas, SymLean and FloatLib that `lake-manifest.json` pins. PDEAtlas at that commit holds 135 modules that were first written in `Upstream/PDEAtlas/`. `Upstream/` has 367 modules, 310 for
+PDEAtlas, 54 for SymLean and 3 for FloatLib; see "The move to PDEAtlas" under "Methods and trusted items". Of the 8,468 sections "What stays open" in the module notes of `Exact/` and `ExactCert/`, 2,246 do not begin with "Nothing". Most of these say what one module leaves to other modules, not a step that no module proves.
 
 `lake build` checks every proof and every certificate here in Lean's kernel, and `#print axioms` of the two theorems prints `propext`, `Classical.choice` and `Quot.sound` only; [`VERIFICATION.md`](../VERIFICATION.md) has the commands and the results. The times and the memory that this README gives for the certificate families were measured when the families were written, with earlier commits of PDEAtlas (`386f4c01`) and SymLean (`87073824`) and with the kernel checks written as `decide +kernel`. Here they are written as
 `cega`, which gives the kernel the same decision to evaluate.
@@ -1610,7 +1610,7 @@ Nothing in Sections 1 to 3 is computed, and nothing is trusted beyond Lean's ker
 `scripts/PrintAxiomsExactSec123.lean` and in `scripts/PrintAxiomsExactConclusion.lean` (the bootstrap and the
 conclusion for every localization and correction) depends on `propext`, `Classical.choice` and `Quot.sound` only.
 
-**The move to PDEAtlas.** PDEAtlas at the pinned commit `69b65dd0` (since the release of 6 December, `c11d50e0` before it) holds, like its release v1.0.0 (`647bfee8`), 135 modules that were first written in `Upstream/PDEAtlas/`. They are removed from `Upstream/`, and their importers name the modules of
+**The move to PDEAtlas.** PDEAtlas at the commit that `lake-manifest.json` pins holds, like its release v1.0.0 (`647bfee8`), 135 modules that were first written in `Upstream/PDEAtlas/`. They are removed from `Upstream/`, and their importers name the modules of
 PDEAtlas. Each is in PDEAtlas under the same path, with `PDE/` in the place of `Upstream/PDEAtlas/`, except five.
 `Analysis/Order/MinMax` is `PDE/Analysis/Order/FinitePositive` (PDEAtlas has another module at the old path). Four
 have no module of their own in PDEAtlas:
@@ -1630,7 +1630,7 @@ PDEAtlas also renamed or removed a few declarations of these modules and put a f
 other parts of this file use its names. Four staged modules keep only the declarations that PDEAtlas does not have,
 and import its module of the same path: `Analysis/MeasureTheory/LpNorm`, `Analysis/Integration/WeightedEnergyLimit`,
 `Fluid/NavierStokes/Stationary/DifferenceQuotient` and `Spaces/Sobolev/Calculus/DifferenceQuotient/ForwardDifference`.
-`Upstream/` has 254 modules left: 200 for PDEAtlas and 54 for SymLean. The tables of this part list staged declarations
+`Upstream/` has 367 modules: 310 for PDEAtlas, 54 for SymLean and 3 for FloatLib. The tables of this part list staged declarations
 by the section of the paper that needs them, with the place where each goes; the rows of the declarations that moved
 are removed. A staged module that no row names goes by its path: `Upstream/PDEAtlas/X` to `PDE/X` in PDEAtlas,
 `Upstream/SymLean/X` to `CAS/X` in SymLean.

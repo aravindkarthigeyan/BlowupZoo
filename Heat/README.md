@@ -125,7 +125,7 @@ The `propagate_constants` command proves the new value of `heat.amplitude` and t
 | [`Blowup.lean`](Blowup.lean) | The interval and its eigenfunction, `Heat.blowup`, `Heat.lifespan_le` and the three corollaries for sine data |
 | [`Constants.lean`](Constants.lean) | The numbers of the level in the web of constants, the theorems that link them, and the values that `propagate_constants` proves |
 
-The module docstring at the top of `Blowup.lean` tells the same story in a page, and that's where I'd begin. (LeanPDE, in that text, is PDEAtlas under the name of its Lake package.)
+The module docstring at the top of `Blowup.lean` tells the same story in a page, and that's where I'd begin. (LeanPDE, in that text, is PDEAtlas under its old name.)
 
 To build this part of the library:
 
