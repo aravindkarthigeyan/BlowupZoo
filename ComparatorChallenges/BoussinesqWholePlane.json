@@ -1,0 +1,13 @@
+{
+  "challenge_module": "ComparatorChallenges.BoussinesqWholePlane",
+  "solution_module": "BoussinesqWholePlane.Solution",
+  "theorem_names": [
+    "BoussinesqWholePlane.unforced_blowup"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

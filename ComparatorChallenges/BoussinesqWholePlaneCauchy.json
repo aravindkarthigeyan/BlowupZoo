@@ -1,0 +1,13 @@
+{
+  "challenge_module": "ComparatorChallenges.BoussinesqWholePlaneCauchy",
+  "solution_module": "BoussinesqWholePlane.Proof.Solution",
+  "theorem_names": [
+    "BoussinesqWholePlane.finite_time_blowup"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

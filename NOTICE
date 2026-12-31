@@ -1,11 +1,30 @@
 BlowupZoo: finite-time blowup and nonuniqueness for fluid equations in Lean
 
-This repository combines the Lean 4 formalisations of five projects with files adapted from three more (Formal
+This repository combines the Lean 4 formalisations of six projects with files adapted from three more (Formal
 Conjectures, the CCPoint development and a fork of NavierStokesAndEuler by Yuren Tang) and with work written for it. All
-but two of the five formalisations are distributed under the terms of the Apache License, Version 2.0 (refer to the
+but two of the six formalisations are distributed under the terms of the Apache License, Version 2.0 (refer to the
 LICENSE file). The exceptions are the torus Euler formalisation and the Lean package on the Navier–Stokes equations
 without a force, which are included with the permission of their authors; their paragraphs below say what holds for
 them.
+
+The whole-plane Boussinesq formalisation, in BoussinesqWholePlane/, BoussinesqWholePlane.lean and
+ComparatorChallenges/BoussinesqWholePlane*, comes from boussinesq-whole-plane
+(https://github.com/aravindkarthigeyan/boussinesq-whole-plane, commit e2a9024860140d24622c9a0598fb8f8f41c906dd), the
+project of aravindkarthigeyan. The contributor provides this formalisation, including the original material
+from that revision, under the Apache License, Version 2.0. Its modules were ported from Lean v4.34.1 to Lean v4.37.0 and
+renamed from Ten.Bouss* to BoussinesqWholePlane.Proof.*; the namespace Ten.Bouss became BoussinesqWholePlane,
+docstrings were added, the code was edited for style, proofs and definitions that repeated Mathlib, PDEAtlas or
+another module were replaced by calls to them, and one duplicate lemma was removed.
+ComparatorChallenges/BoussinesqWholePlane.lean restates the specification BoussAudit.Euclidean
+of the file tools/BoussClaim.lean of that repository, ComparatorChallenges/BoussinesqWholePlaneCauchy.lean repeats the
+definitions of BoussinesqWholePlane/Proof/Problem.lean, and each adds a placeholder theorem.
+BoussinesqWholePlane/Atlas.lean follows integration/AtlasProof.lean of that repository. The Lean code of the
+development and of the port was written by OpenAI Codex under the direction of the author. Anthropic's Claude made these
+later edits, wrote the README of the library, generated ComparatorChallenges/BoussinesqWholePlaneCauchy.lean from
+Problem.lean, and prepared a second-model review. The construction adapts to the plane the mechanism of
+successive shears of Xi Chen, Hedong Hou and Haoling Xiang, "On finite-time blow-up of the 2D inviscid Boussinesq
+equations" (hexagon:2611.00792v1, https://hexagonmath.org/abs/2611.00792), a paper on the torus; no text or code of
+that paper is included.
 
 The Boussinesq, Euler and affine-core formalisation, in BoussinesqBlowup/ and EulerBlowup/ (apart from the folder
 Boundary/ of each, which a paragraph below names), AffineCore/ and
