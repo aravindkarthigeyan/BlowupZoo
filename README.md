@@ -58,6 +58,11 @@ proves, on the ladder and beside it:
   $\kappa > 0$ ([`BoussinesqBlowup/`](BoussinesqBlowup/README.md)). For the inviscid, unforced 2D Boussinesq equations in the upper
   half-plane, Chen and Hou's theorems give stability and blowup under stated bounds; the vorticity is odd and the
   temperature even in the horizontal coordinate ([`BoussinesqBlowup/Boundary/`](BoussinesqBlowup/Boundary/README.md)).
+  For the [whole-plane question](https://lean-dojo.github.io/BlowupZoo/zoo/boussinesq-2d-open.html),
+  [`BoussinesqWholePlane/`](BoussinesqWholePlane/README.md) constructs a smooth finite-energy solution on
+  $\mathbb{R}^2$ without external forcing. The velocity and temperature gradient norms at the origin both tend
+  to infinity in finite time. AI systems produced the proof and companion under human direction. The argument
+  has not been peer reviewed.
 - **Classical examples and one-dimensional models.** The ODE $u' = u^p$ ([`PowerODE/`](PowerODE/README.md)), the inviscid
   Burgers equation ([`Burgers/`](Burgers/README.md)), the heat equation with source $u^2$ on an interval ([`Heat/`](Heat/README.md))
   and wave equations with a power source ([`Wave/`](Wave/README.md)), and four one-dimensional models of the Euler
@@ -391,6 +396,12 @@ Cite the original result and any Lean development you use. For the proof of leve
   (2026).
 - The torus proof and the level 9 package are included with the permission of their authors (20 November 2026) and
   ported to Lean v4.37.0.
+- The unforced Boussinesq proof on $\mathbb{R}^2$ comes from
+  [boussinesq-whole-plane](https://github.com/aravindkarthigeyan/boussinesq-whole-plane) of aravindkarthigeyan (commit
+  e2a9024), written with OpenAI Codex and ported to Lean v4.37.0. It adapts to the plane the mechanism of successive
+  shears of Xi Chen, Hedong Hou and Haoling Xiang,
+  [*On finite-time blow-up of the 2D inviscid Boussinesq equations*](https://hexagonmath.org/abs/2611.00792)
+  (hexagon:2611.00792v1, 2026), whose domain is the torus.
 - The De Gregorio and nonuniqueness proofs come from PDEAtlas and start from data published by Chen, Hou and Huang and
   by Hou, Wang and Yang, and I'm glad they did; [NOTICE](NOTICE) and [provenance.json](DeGregorio/Profiles/provenance.json)
   record the data. The papers are

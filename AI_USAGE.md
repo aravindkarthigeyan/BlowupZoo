@@ -11,6 +11,13 @@ that open models can do this kind of work, and I'd like to thank SAIR and the te
 **Heavy formalization.** For the large formalizations, above all the proof of level 8 along the original arguments of
 Hou, Wang and Yang (about 13,000 modules), we used Claude Code, Codex and ChatGPT.
 
+**Contributed libraries.** The whole-plane Boussinesq library ([`BoussinesqWholePlane/`](BoussinesqWholePlane/README.md))
+was contributed by aravindkarthigeyan. Its Lean proof and its proof companion were written by OpenAI Codex under the
+contributor's direction, as was the port to Lean v4.37.0. Claude then wrote the docstrings and the README, edited the code for
+style, replaced proofs and definitions that repeated Mathlib, PDEAtlas or another module by calls to them, removed
+a duplicate lemma, generated the second statement file from the library's definitions, and prepared a second-model review. The README says what was reviewed and by whom.
+The comparison by hand that the next paragraph describes has not been recorded for this library.
+
 **What this means for the results.** Lean's kernel checks every proof here, whoever or whatever wrote it, and `#print axioms` on the main theorems shows only `propext`,
 `Classical.choice` and `Quot.sound`. Where a model could still mislead is the statement itself, a correct proof of the wrong theorem. So we compared the
 statements with the papers ourselves, and Comparator checks the statements, the definitions and the axioms against

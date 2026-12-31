@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Finite-time blowup for the unforced inviscid Boussinesq equations on the plane"
+  description: >-
+    A smooth solution of finite energy of the unforced inviscid Boussinesq equations on the
+    whole plane whose velocity and temperature gradients tend to infinity at a stationary
+    particle in finite time, unique and maximal in two classes of classical solutions.
+  authors: ["aravindkarthigeyan"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["aravindkarthigeyan"]
+
+classification:
+  arxiv: [math.AP]
+  msc2020: ["35Q35", "35B44", "76B03"]
+
+sources:
+  - title: "Finite-time blowup for the inviscid Boussinesq equations on the plane"
+    authors: ["aravindkarthigeyan"]
+    type: original-proof
+    relationship: other
+    note: >-
+      Proof companion and Lean development at aravindkarthigeyan/boussinesq-whole-plane,
+      e2a9024. Theorem 1.1 and equations (1.1)–(1.2), p. 4; (1.3), p. 5; Sobolev rates, p. 84;
+      Euclidean formulation, Section 18.2, p. 85. The companion was written with the Lean
+      proof and has not been peer reviewed.
+    author_endorsement: n/a
+  - title: "On finite-time blow-up of the 2D inviscid Boussinesq equations"
+    authors: ["Xi Chen", "Hedong Hou", "Haoling Xiang"]
+    type: article
+    relationship: builds-on
+    note: >-
+      hexagon:2611.00792v1, equation (B) and Theorem 1.1, pp. 1–2, on the torus. The source of
+      the mechanism of successive shears. Its theorem is not used and not formalized here.
+    author_endorsement: n/a
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The proof library is BoussinesqWholePlane. The two Comparator statement files have
+    the conventional placeholder and are outside the proof library.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: BoussinesqWholePlane.unforced_blowup
+      file: ComparatorChallenges/BoussinesqWholePlane.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: ComparatorChallenges/BoussinesqWholePlane.json
+      literature_dependencies: []
+    - declaration: BoussinesqWholePlane.finite_time_blowup
+      file: ComparatorChallenges/BoussinesqWholePlaneCauchy.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: ComparatorChallenges/BoussinesqWholePlaneCauchy.json
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: autonomous
+      models: [Codex, Claude]
+  notes: >-
+    OpenAI Codex wrote the construction, the Lean proof, the proof companion and the port
+    to Lean v4.37.0 under the direction of the author. Anthropic's Claude wrote the
+    docstrings and the library README, edited the code for style, replaced proofs and
+    definitions that repeated Mathlib, PDEAtlas or another module by calls to them, removed one
+    duplicate lemma, generated the statement file
+    BoussinesqWholePlaneCauchy.lean, and prepared a second-model review.
+
+fidelity:
+  divergences: >-
+    unforced_blowup is the Euclidean corollary: it keeps the smooth solution, the square
+    integrability of every spatial derivative at each time of [0, T), the compact support
+    of the temperature, the stationary origin, the three limits and the absence of a local
+    C¹ extension. It omits the bounds that are uniform in time, conservation, symmetry,
+    the oscillation of the vorticity, the Sobolev conclusions and uniqueness, and uses the
+    norm of the temperature gradient in place of its signed vertical component.
+    finite_time_blowup states all of these for the same solution. Its uniqueness is within
+    the two classes of classical solutions that the statement file defines.
+
+review:
+  status: unreviewed
+  notes: >-
+    No human mathematician has reviewed the argument. A second AI model reviewed the
+    statements and the structure of the construction; that is not peer review.
+
+alignment:
+  namespace: "BoussinesqWholePlane"
+  statements:
+    - source: >-
+        Both gradient norms diverge at the origin for a smooth solution on the whole
+        plane. Temperature has no local C¹ extension across the terminal point.
+      lean: unforced_blowup
+      module: ComparatorChallenges.BoussinesqWholePlane
+      status: proved
+    - source: >-
+        Theorem 1.1 of the companion: the singular solution with its uniform bounds,
+        conservation laws, rates, Sobolev breakdown, uniqueness and maximal time.
+      lean: finite_time_blowup
+      module: ComparatorChallenges.BoussinesqWholePlaneCauchy
+      status: proved
+
+acknowledgements: "The accelerating-shear mechanism draws on Chen, Hou and Xiang, Theorem 1.1 on the torus."

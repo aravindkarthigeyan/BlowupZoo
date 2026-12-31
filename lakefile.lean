@@ -309,6 +309,25 @@ and `Euler/Torus/Amplification/AmplitudeStrainError.lean` and
   globs := #[.submodules `Euler.Torus]
   leanOptions := torusOptions
 
+/-- The options of the library `BoussinesqWholePlane`: `standardOptions` with two style linters off and
+a larger default heartbeat limit. The modules are those of the original whole-plane development, so
+they keep its spacing around operators (`linter.style.whitespace`), and with the docstrings that
+were added here several of them are longer than 1,500 lines (`linter.style.longFile`). Many proofs of
+the construction need more than the default 200,000 heartbeats. -/
+def wholePlaneOptions : Array LeanOption :=
+  standardOptions ++ #[⟨`weak.linter.style.whitespace, false⟩, ⟨`weak.linter.style.longFile, .ofNat 0⟩,
+    ⟨`maxHeartbeats, .ofNat 800000⟩]
+
+-- Unforced inviscid Boussinesq on the whole plane (boussinesq-2d-open).
+/-- Blowup from smooth data of finite energy for the unforced, inviscid 2D Boussinesq equations on
+the whole plane, in `BoussinesqWholePlane/`: the scalar theorem with uniqueness and maximal time,
+`BoussinesqWholePlane.finite_time_blowup`, its Euclidean corollary
+`BoussinesqWholePlane.unforced_blowup` and the same corollary for the solution class of PDEAtlas,
+`BoussinesqWholePlane.pdeAtlas_blowup`. -/
+@[default_target] lean_lib BoussinesqWholePlane where
+  allowNonModules := true
+  leanOptions := wholePlaneOptions
+
 -- Level 6.5: the inviscid, unforced 2D Boussinesq equations in the upper half-plane with
 -- horizontal reflection symmetry, and the inviscid, unforced 3D axisymmetric Euler equations
 -- with swirl in a periodic cylinder with a solid wall and axial reflection symmetry. Both are
@@ -1594,9 +1613,10 @@ Euler proof on `ℝ³`. The Navier–Stokes library without a force imports
 `ComparatorChallenges/NavierStokesUnforced/` is the library `NavierStokesUnforcedChallenges`,
 which has other options, so the library `ComparatorChallenges` lists its modules one by one. -/
 def challengeModules : Array Lean.Name := #[
-  `AffineCore, `BoussinesqBlowup, `DeGiorgiCounterexample, `DeGregorioBlowup,
-  `DeGregorioBlowupExtended, `Euler, `EulerBlowup, `EulerTorus, `NavierStokes,
-  `NavierStokesNonuniqueness, `NavierStokesNonuniquenessExact, `NavierStokesNonuniquenessNovember]
+  `AffineCore, `BoussinesqBlowup, `BoussinesqWholePlane, `BoussinesqWholePlaneCauchy,
+  `DeGiorgiCounterexample, `DeGregorioBlowup, `DeGregorioBlowupExtended, `Euler, `EulerBlowup,
+  `EulerTorus, `NavierStokes, `NavierStokesNonuniqueness, `NavierStokesNonuniquenessExact,
+  `NavierStokesNonuniquenessNovember]
 
 -- A statement file at the top of `ComparatorChallenges/` that is missing from `challengeModules`
 -- would belong to no library and would not be built. The configuration fails instead.
