@@ -26,6 +26,14 @@ successive shears of Xi Chen, Hedong Hou and Haoling Xiang, "On finite-time blow
 equations" (hexagon:2611.00792v1, https://hexagonmath.org/abs/2611.00792), a paper on the torus; no text or code of
 that paper is included.
 
+The half-plane Boussinesq formalisation without a force, in BoussinesqHalfPlane/, BoussinesqHalfPlane.lean and
+ComparatorChallenges/BoussinesqHalfPlane.*, was contributed by aravindkarthigeyan, who provides it under the Apache
+License, Version 2.0. It builds on BoussinesqWholePlane/, two bounds of which were widened for it, and adapts the same
+mechanism of Chen, Hou and Xiang. The Lean proof was written by OpenAI Codex under the direction of the contributor.
+Anthropic's Claude ported it to Lean v4.37.0 and to the whole-plane library, removed the parts that repeated that
+library, wrote the docstrings, the README, the statement file and the equivalence of the two forms of the statement,
+and prepared the review by AI models.
+
 The Boussinesq, Euler and affine-core formalisation, in BoussinesqBlowup/ and EulerBlowup/ (apart from the folder
 Boundary/ of each, which a paragraph below names), AffineCore/ and
 ComparatorChallenges/{BoussinesqBlowup,EulerBlowup,AffineCore}.*, comes from fluid_lean

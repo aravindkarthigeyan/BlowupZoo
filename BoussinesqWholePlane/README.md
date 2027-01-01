@@ -352,10 +352,10 @@ $S_\ast=\sup_j\tau_j$ satisfies $\tau_j<S_\ast<s_j$ for all $j$
 [`falling`](Proof/Steps.lean#L474), [`after`](Proof/Steps.lean#L493)). The terminal time is finite because
 the intervals are nested, and the gradients are unbounded because $g_j\to\infty$
 ([`grows`](Proof/Steps.lean#L528)). The scales are $g_j=\exp(1.1^{i})$ with $i$ the index of the stage, and
-$(2/5)^i\le\delta_j\le(3/5)^i$ ([`Slot`](Proof/Choice.lean#L455)).
+$(2/5)^i\le\delta_j\le(3/5)^i$ ([`Slot`](Proof/Choice.lean#L456)).
 
 All conditions that one insertion needs are inequalities between such double exponentials. They hold
-together for all large indices: [`ready`](Proof/Choice.lean#L938) is one intersection of finitely many
+together for all large indices: [`ready`](Proof/Choice.lean#L939) is one intersection of finitely many
 "eventually" statements, and [`exists`](Proof/Steps.lean#L71) records the resulting starting index. The
 recursion is then explicit. [`seed`](Proof/Steps.lean#L408) inserts the first wave into the fluid at rest
 with zero temperature, [`extend`](Proof/Steps.lean#L309) shows that every stage admits a next insertion, and
@@ -497,8 +497,8 @@ time, plus an error of arbitrarily negative order" ([`Order`](Proof/Extent.lean#
 [`Approx`](Proof/Extent.lean#L809), [`raised`](Proof/Extent.lean#L1591)). The projected inverse preserves
 these classes ([`factorization`](Proof/SplitJacobi.lean#L806), [`preserves`](Proof/Phase.lean#L977)), so
 does the Newton iteration ([`round`](Proof/IteratePhase.lean#L774)), and an induction on the number of
-separated phases closes the argument ([`Master`](Proof/Stack.lean#L719),
-[`next`](Proof/Stack.lean#L1499), [`control`](Proof/Frost.lean#L97)).
+separated phases closes the argument ([`Master`](Proof/Stack.lean#L720),
+[`next`](Proof/Stack.lean#L1500), [`control`](Proof/Frost.lean#L97)).
 
 The limit is then smooth in the label ([`series_smooth`](Proof/Frost.lean#L777),
 [`limit`](Proof/Frost.lean#L506)) and exact: $\det F=1$ by pointwise convergence of first derivatives, and
@@ -844,21 +844,21 @@ the sequence of stages, and the rows for pp. 46 and 63 point at definitions that
 | 46 | How the returned wave becomes the next shear | [`Transit` · `returned`](Proof/Transit.lean#L1209) |
 | 47 | Closing the central estimates and starting from rest | [`Trim` · `launch`](Proof/Trim.lean#L892) |
 | 48 | Parity and a stationary material label | [`Sym` · `rounds_odd`](Proof/Sym.lean#L904) |
-| 49 | Uniform estimates with a moving index | [`Choice` · `factor_wins`](Proof/Choice.lean#L632) |
-| 50 | Stage bounds | [`Choice` · `budget`](Proof/Choice.lean#L588) |
+| 49 | Uniform estimates with a moving index | [`Choice` · `factor_wins`](Proof/Choice.lean#L633) |
+| 50 | Stage bounds | [`Choice` · `budget`](Proof/Choice.lean#L589) |
 | 51 | Widths and coefficients | [`Choice` · `Ticket`](Proof/Choice.lean#L413) |
-| 52 | Wavelength versus correction cost | [`Choice` · `repeat_ready`](Proof/Choice.lean#L848) |
-| 53 | From estimates to an actual sequence | [`Choice` · `ready`](Proof/Choice.lean#L938) |
+| 52 | Wavelength versus correction cost | [`Choice` · `repeat_ready`](Proof/Choice.lean#L849) |
+| 53 | From estimates to an actual sequence | [`Choice` · `ready`](Proof/Choice.lean#L939) |
 | 54 | The obstacle for high derivatives | [`Extent` · `Order`](Proof/Extent.lean#L607) |
 | 55 | Local terms with a time weight | [`Extent` · `Approx`](Proof/Extent.lean#L809) |
-| 56 | Closure, time restrictions and nested supports | [`Stack` · `Master`](Proof/Stack.lean#L719) |
+| 56 | Closure, time restrictions and nested supports | [`Stack` · `Master`](Proof/Stack.lean#L720) |
 | 57 | A derivative estimate that survives new angles | [`Extent` · `raised`](Proof/Extent.lean#L1591) |
 | 58 | The two equations that can be solved separately | [`Phase` · `solve_side`](Proof/Phase.lean#L715) |
 | 59 | The exact factorization | [`SplitJacobi` · `factorization`](Proof/SplitJacobi.lean#L806) |
 | 60 | Correcting the divergence exactly | [`SplitJacobi` · `remedy_eq`](Proof/SplitJacobi.lean#L1493) |
 | 61 | An inverse for the entire approximation class | [`Phase` · `preserves`](Proof/Phase.lean#L977) |
 | 62 | The same approximation survives Newton correction | [`IteratePhase` · `round`](Proof/IteratePhase.lean#L774) |
-| 63 | Why the induction on the number of angles closes | [`Stack` · `next`](Proof/Stack.lean#L1499) |
+| 63 | Why the induction on the number of angles closes | [`Stack` · `next`](Proof/Stack.lean#L1500) |
 | 64 | Summable estimates for every fixed spatial order | [`Frost` · `decay`](Proof/Frost.lean#L334) |
 | 65 | Taking the limit on the actual material plane | [`Frost` · `series_smooth`](Proof/Frost.lean#L777) |
 | 66 | The material equations survive | [`Balance` · `exactPath`](Proof/Balance.lean#L401) |
