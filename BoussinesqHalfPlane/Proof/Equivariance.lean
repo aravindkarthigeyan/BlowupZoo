@@ -88,6 +88,18 @@ lemma vec_neg (x : Vec P T) : l.vec (-x) = -l.vec x := by
   have h (a : Field P T) : l.field (-a) = -l.field a := rfl
   simp [vec,h]
 
+/-- Let `(X, X_t, X_tt)` be a smooth invariant displacement triple. Then the matrices `1 + D X`, `D
+X_t` and `D X_tt` are invariant under the action of the lifted reflection on matrices. The slots are
+not assumed to be time derivatives of each other. -/
+lemma frames_symm (a : Nice X) (i : l.body X = X) :
+    l.mat (frame ι X.1) = frame ι X.1 ∧ l.mat (D ι X.2.1) = D ι X.2.1 ∧
+      l.mat (D ι X.2.2) = D ι X.2.2 := by
+  have c : l.vec X.1 = X.1 := congrArg Prod.fst i
+  have d : l.vec X.2.1 = X.2.1 := congrArg (fun b => b.2.1) i
+  have g : l.vec X.2.2 = X.2.2 := congrArg (fun b => b.2.2) i
+  rw [mat_frame l a.a,mat_grad l a.b,mat_grad l a.c,c,d,g]
+  exact ⟨rfl,rfl,rfl⟩
+
 /-- Let `X` be a smooth displacement triple and `θ` a smooth temperature, both invariant under the
 lifted reflection, that is `sy m · θ ∘ l = θ` and `l.body X = X`. Then the four coefficient matrices
 of the linearized equations are invariant: `1 + D X`, `D X_t`, `D X_tt` and `D (X_tt - (0, θ))`. -/
@@ -95,11 +107,9 @@ lemma material_symm (a : Nice X) (h : Reg θ)
     (q : sy m • l.field θ = θ) (i : l.body X = X) :
     l.mat (frame ι X.1) = frame ι X.1 ∧ l.mat (D ι X.2.1) = D ι X.2.1 ∧
     l.mat (D ι X.2.2) = D ι X.2.2 ∧ l.mat (D ι (net θ X)) = D ι (net θ X) := by
-  have c : l.vec X.1 = X.1 := congrArg Prod.fst i
-  have d : l.vec X.2.1 = X.2.1 := congrArg (fun b => b.2.1) i
-  have g : l.vec X.2.2 = X.2.2 := congrArg (fun b => b.2.2) i
-  rw [mat_frame l a.a,mat_grad l a.b,mat_grad l a.c,mat_grad l (a.net h),c,d,g,vec_net,i,q]
-  exact ⟨rfl,rfl,rfl,rfl⟩
+  obtain ⟨c,f,g⟩ := l.frames_symm a i
+  refine ⟨c,f,g,?_⟩
+  rw [mat_grad l (a.net h),vec_net,i,q]
 
 /-- The linear solve of one mixed Newton step preserves reflection symmetry. Assume that the
 coefficients of the smooth trial `(θ, X)` satisfy the hypotheses `PreparedMixed` with the cutoff
@@ -127,13 +137,11 @@ lemma body_zero : l.body (0 : Body P T) = 0 := by
   rw [zero_add] at h
   exact add_left_cancel ((add_zero _).trans h).symm
 
-/-- Let `X` be a smooth displacement triple and `θ` a smooth temperature, both invariant, and let
-`W` be an invariant triple. Then the triple `F W` with its two time derivatives by the Leibniz rule,
-where `F = 1 + D X`, is invariant. -/
-lemma body_act (a : Nice X) (h : Reg θ)
-    (q : sy m • l.field θ = θ) (i : l.body X = X) (j : l.body W = W) :
+/-- Let `X` be a smooth invariant displacement triple and `W` an invariant triple. Then the triple
+`F W` with its two time derivatives by the Leibniz rule, where `F = 1 + D X`, is invariant. -/
+lemma body_act (a : Nice X) (i : l.body X = X) (j : l.body W = W) :
     l.body (actOn (frames ι X) W) = actOn (frames ι X) W := by
-  obtain ⟨c,f,g,_⟩ := l.material_symm a h q i
+  obtain ⟨c,f,g⟩ := l.frames_symm a i
   have e₁ : l.vec W.1 = W.1 := congrArg Prod.fst j
   have e₂ : l.vec W.2.1 = W.2.1 := congrArg (fun b => b.2.1) j
   have e₃ : l.vec W.2.2 = W.2.2 := congrArg (fun b => b.2.2) j
@@ -217,7 +225,7 @@ theorem hop_fixed {U' : Body P T} {E' : Vec P T}
     l.body Z = Z ∧ l.body U' = U' ∧ l.vec E' = E' := by
   obtain ⟨W,o,rfl,rfl,rfl⟩ := s
   have w := l.trace_fixed p b a h q i j k o
-  have z := l.body_act a h q i w
+  have z := l.body_act a i w
   exact ⟨z,l.flux_update b.flux.nice g j w z,l.error_update g z⟩
 
 variable {Γ : Set P} {δ : ℝ} {d : ℕ}

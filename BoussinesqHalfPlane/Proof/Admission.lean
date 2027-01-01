@@ -43,7 +43,7 @@ lemma State.rayNonzero (d : Bool) : a.rayDir d ≠ 0 := by
 /-- The two carriers have directions of equal Euclidean length: `n · n` is the same for `d = false`
 and `d = true`. -/
 lemma State.rayNorm (d : Bool) : pair (a.rayDir d) (a.rayDir d) = pair a.dir a.dir := by
-  cases d <;> simp [State.rayDir,pair,Mirror.map]
+  cases d <;> simp [State.rayDir,Reflection.ray,pair,Mirror.map]
 
 /-- The embedding `y ↦ (μ ι y, n · y)`, that is `μ` times the embedding of the plane in the labels
 with the angle of the carrier `d` adjoined, has operator norm at most `μ A + 2 ‖n‖`. Here `μ` is the
@@ -536,14 +536,6 @@ lemma bandCut_up (d : Bool) {φ : ℕ → Hom Plane ℝ} {f : ((s.pitchDeck k).p
   cases d
   · exact h.cut ((bandTrimmed hv v b false).push φ)
   exact h.cut ((bandTrimmed hv v b true).push φ)
-
-/-- For any time weights `w` on the intervals `[0, V i]`, any depth `k` and either carrier, the
-cover `groupCover` is saturated under the erasure `groupKeep`. -/
-lemma groupSaturation (w : Envelopes s V) (k : ℕ) (d : Bool) :
-    Saturated (groupCover w k hv d) (groupKeep w k hv d) := by
-  cases d
-  · exact (w.saturation hv k).1
-  exact (w.saturation hv k).2
 
 /-- Every member, in either version, of the class of old coefficients at depth `k` has a rapidly
 small change under the erasure of the carrier `d` near the support of that carrier. -/

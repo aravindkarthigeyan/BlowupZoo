@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: aravindkarthigeyan
 -/
 import BoussinesqHalfPlane.Proof.SmoothLimit
+import PDE.Fluid.Incompressible.StreamFunction
 
 /-!
 # Stream functions of planar divergence-free fields
@@ -185,28 +186,25 @@ open MeasureTheory Set VectorForm
 
 open scoped ContDiff
 
-/-- `coords x = (x 0, x 1)` for every point `x` of the Euclidean plane. -/
-lemma coords_apply (x : VectorForm.E) : coords x = (x 0,x 1) := VectorForm.coords_pair x
-
 /-- The first coordinate vector for `coords` is the first standard basis vector `VectorForm.axis 0`
 of the Euclidean plane. -/
 lemma axis_zero : X coords = VectorForm.axis 0 := by
   apply coords.injective
-  rw [X,coords.apply_symm_apply,coords_apply]
+  rw [X,coords.apply_symm_apply,coords_pair]
   simp [VectorForm.axis]
 
 /-- The second coordinate vector for `coords` is the second standard basis vector `VectorForm.axis
 1` of the Euclidean plane. -/
 lemma axis_one : Y coords = VectorForm.axis 1 := by
   apply coords.injective
-  rw [Y,coords.apply_symm_apply,coords_apply]
+  rw [Y,coords.apply_symm_apply,coords_pair]
   simp [VectorForm.axis]
 
 /-- The point of the Euclidean plane with coordinates `(r, 0)` is the vector `![r, 0]`. -/
 lemma coords_horizontal (r : ℝ) :
     coords.symm (r,0) = WithLp.toLp 2 ![r,0] := by
   apply coords.injective
-  rw [coords.apply_symm_apply,coords_apply]
+  rw [coords.apply_symm_apply,coords_pair]
   rfl
 
 /-- For a `C^∞` function `f` on `ℝ × ℝ`, the derivative of `f ∘ coords` at `x` in the direction `a`
@@ -231,22 +229,20 @@ theorem exists_euclid (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v)
   rw [coordinate_deriv hu,coordinate_deriv hv,X,Y,coords.apply_symm_apply,coords.apply_symm_apply]
   exact h (coords x)
 
-/-- The velocity `(-∂₂ψ, ∂₁ψ)` of a stream function `ψ` on the Euclidean plane, as a vector of the
-Euclidean plane. -/
-def flow (ψ : VectorForm.E → ℝ) (p : VectorForm.E) : VectorForm.E :=
-  WithLp.toLp 2 ![- D (VectorForm.axis 1) ψ p, D (VectorForm.axis 0) ψ p]
-
 namespace Potential
 
 variable (k : Potential coords (u ∘ coords) (v ∘ coords) ψ)
 
 include k
 
-/-- If `ψ` is the normalised stream function of `(u, v)` transported by `coords`, then `flow ψ` at
-`p` is the vector with coordinates `(u, v)` at `coords p`. -/
-lemma velocity (p : VectorForm.E) : flow ψ p = coords.symm (u (coords p),v (coords p)) := by
+/-- If `ψ` is the normalised stream function of `(u, v)` transported by `coords`, then its
+velocity `(-∂₂ψ, ∂₁ψ)` at `p` is the vector with coordinates `(u, v)` at `coords p`. -/
+lemma velocity (p : VectorForm.E) :
+    IncompressibleFlow.planarStreamVelocity ψ p = coords.symm (u (coords p),v (coords p)) := by
   apply coords.injective
-  rw [coords.apply_symm_apply,coords_apply,flow,← axis_zero,← axis_one,k.dx,k.dy]
+  rw [coords.apply_symm_apply]
+  change coords (WithLp.toLp 2 ![- D (VectorForm.axis 1) ψ p, D (VectorForm.axis 0) ψ p]) = _
+  rw [coords_pair,← axis_zero,← axis_one,k.dx,k.dy]
   change (- -u (coords p),v (coords p)) = _
   rw [neg_neg]
 
@@ -266,24 +262,25 @@ lemma poisson (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v) (p : VectorFor
     coordinate_deriv hu,coordinate_deriv hv,X,Y,coords.apply_symm_apply,coords.apply_symm_apply]
 
 /-- Let `ψ` be the normalised stream function of the `C^∞` field `(u, v)` transported by `coords`.
-If `u²` and `v²` are integrable over the plane, then the velocity `flow ψ` is square integrable over
-every subset `S` of the Euclidean plane. -/
+If `u²` and `v²` are integrable over the plane, then the velocity `(-∂₂ψ, ∂₁ψ)` is square
+integrable over every subset `S` of the Euclidean plane. -/
 lemma energy (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v)
     (a : Integrable (fun x => u x ^ 2) volume) (b : Integrable (fun x => v x ^ 2) volume)
     (S : Set VectorForm.E) :
-    MemLp (flow ψ) 2 (volume.restrict S) := by
-  have c : Continuous (flow ψ) := by
-    rw [show flow ψ = _ from funext k.velocity]
+    MemLp (IncompressibleFlow.planarStreamVelocity ψ) 2 (volume.restrict S) := by
+  have c : Continuous (IncompressibleFlow.planarStreamVelocity ψ) := by
+    rw [show IncompressibleFlow.planarStreamVelocity ψ = _ from funext k.velocity]
     exact coords.symm.continuous.comp ((hu.continuous.comp coords.continuous).prodMk
       (hv.continuous.comp coords.continuous))
   apply MemLp.mono_measure (Measure.restrict_le_self)
   apply (memLp_two_iff_integrable_sq_norm c.aestronglyMeasurable).mpr
   have l := coords_vol.integrable_comp_of_integrable (a.add b)
   refine l.congr <| Filter.Eventually.of_forall fun p => ?_
-  have q : ((flow ψ p) 0,(flow ψ p) 1) = (u (coords p),v (coords p)) := by
-    rw [← coords_apply,k.velocity,coords.apply_symm_apply]
-  have f0 : (flow ψ p) 0 = u (coords p) := congrArg Prod.fst q
-  have f1 : (flow ψ p) 1 = v (coords p) := congrArg Prod.snd q
+  have q : (IncompressibleFlow.planarStreamVelocity ψ p 0,
+      IncompressibleFlow.planarStreamVelocity ψ p 1) = (u (coords p),v (coords p)) := by
+    rw [← coords_pair,k.velocity,coords.apply_symm_apply]
+  have f0 : (IncompressibleFlow.planarStreamVelocity ψ p) 0 = u (coords p) := congrArg Prod.fst q
+  have f1 : (IncompressibleFlow.planarStreamVelocity ψ p) 1 = v (coords p) := congrArg Prod.snd q
   simp [PiLp.norm_sq_eq_of_L2,Fin.sum_univ_two,f0,f1]
 
 end Potential

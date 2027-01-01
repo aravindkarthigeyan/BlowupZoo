@@ -32,6 +32,9 @@ open Endpoint
 
 variable {s : Start} {a : State s}
 
+/-- The carrier direction n if d is false, and its reflection Rn = (n₁,-n₂) if d is true. -/
+def Reflection.ray (d : Bool) (n : Plane) := if d then Mirror.map .R n else n
+
 namespace State
 
 variable (a : State s)
@@ -39,7 +42,7 @@ variable (a : State s)
 /-- The direction of the carrier `d`: the direction `n = (n₁, n₂)` of the next wave of the stage for
 `d = false`, and its image `(n₁, -n₂)` under the reflection `(x₁, x₂) ↦ (x₁, -x₂)` for `d =
 true`. -/
-def rayDir (d : Bool) := if d then Mirror.map .R a.dir else a.dir
+def rayDir (d : Bool) := Reflection.ray d a.dir
 
 /-- The linear map of the labels that carries the image `b` on the carrier `d` back to the packet
 near `(1,1)`. Let `R` and `S` be the label maps over the reflections `(x₁, x₂) ↦ (x₁, -x₂)` and
@@ -300,27 +303,11 @@ variable (s : Start) (k : ℕ)
 i).endTime]`: supports, reflections, erasures and time weights of the two carriers. -/
 abbrev pitchBands := (s.weights k (s.pitchTimes k) (s.pitchEnd k)).branches (s.pitchTimes k) k
 
-/-- The cover for the carrier `d` at depth `k` over the full time intervals: its supports are the
-labels near `(1,1)` and `(-1,-1)` for `d = false`, and those near `(1,-1)` and `(-1,1)` for `d =
-true`. -/
-abbrev bandCover (d : Bool) : Cover (s.pitchDeck k) :=
-  if d then (s.pitchBands k).right else (s.pitchBands k).left
-
-/-- The erasure for the carrier `d` at depth `k`: a linear projection of the labels that sets to
-zero, in each of the last `k` pairs of old angles, the angle of the other carrier. For `d = true` it
-is the projection for `d = false` conjugated by the label map of the reflection `(x₁, x₂) ↦ (x₁,
--x₂)`. -/
-abbrev bandKeep (d : Bool) : (s.pitchDeck k).Erasure :=
-  if d then (s.pitchBands k).keepB k else (s.pitchBands k).keepA k
-
 /-- For each carrier the cover `bandCover` is saturated under the erasure `bandKeep`: eventually the
 erasure is a projection of norm at most one that preserves membership in the support in both
 directions and maps periods to periods. -/
-lemma bandSaturation (d : Bool) : Saturated (s.bandCover k d) (s.bandKeep k d) := by
-  have h := (s.weights k (s.pitchTimes k) (s.pitchEnd k)).saturation (s.pitchTimes k) k
-  cases d
-  · exact h.1
-  exact h.2
+lemma bandSaturation (d : Bool) : Saturated (s.bandCover k d) (s.bandKeep k d) :=
+  groupSaturation (s.pitchTimes k) (s.weights k (s.pitchTimes k) (s.pitchEnd k)) k d
 
 /-- Every label in the support of the carrier `d` has a physical projection of norm less than 2 and
 with nonzero first coordinate. Hence the support avoids the seam at which the angular factors may
@@ -385,13 +372,6 @@ lemma bandContinuous (p : a.P) : Continuous (fun t : ℝ => z.bandSlope d (p,t))
   · simp only [bandSlope,State.chooseSlope,h,ite_false,State.imageArg,ite_true]
     exact (u.comp (continuous_const.prodMk (continuous_id.neg.add continuous_const))).neg
 
-private lemma reflectedDerivative {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : ℝ → E} {g : E} (c t : ℝ) (h : HasDerivAt f g (-t+c)) :
-    HasDerivAt (fun r : ℝ => f (-r+c)) (-g) t := by
-  have v : HasDerivAt (fun r : ℝ => -r+c) (-1) t :=
-    (hasDerivAt_id' t).neg.add_const c
-  simpa only [neg_smul,one_smul,Function.comp_def] using h.scomp t v
-
 /-- For each fixed label `p` the profile `bandProfile d` is differentiable in the angle at every
 `t`, with derivative `bandSlope d (p, t)`. -/
 lemma bandDerivative (p : a.P) (t : ℝ) :
@@ -405,7 +385,8 @@ lemma bandDerivative (p : a.P) (t : ℝ) :
       (u (a.imageAt d false p) (t+c)).scomp t ((hasDerivAt_id' t).add_const c)
   · simp only [bandSlope,bandProfile,State.chooseSlope,State.chooseAngle,h,ite_false,
       State.imageArg,ite_true]
-    exact reflectedDerivative c t (u (a.imageAt d true p) (-t+c))
+    simpa only [neg_add_eq_sub] using
+      HasDerivAt.comp_const_sub c t (u (a.imageAt d true p) (c-t))
 
 /-- For each fixed label the profile `bandProfile d` takes the same value at the angles 0 and 1. -/
 lemma bandPeriod (p : a.P) : z.bandProfile d (p,1) = z.bandProfile d (p,0) := by
@@ -604,7 +585,7 @@ def dirOn (s : Start) (k : ℕ) (d : Bool) := fun i => (s.old k i).rayDir d
 /-- The norms of the directions of either carrier at depth `k` have rate at most zero. -/
 lemma directionOn (s : Start) (k : ℕ) (d : Bool) :
     Cost s.horizon 0 (fun i => ‖s.dirOn k d i‖) := by
-  cases d <;> simpa [dirOn,State.rayDir] using s.directionPrice k
+  cases d <;> simpa [dirOn,State.rayDir,Reflection.ray] using s.directionPrice k
 
 /-- The coefficient triples `State.pitchOn` of the carrier `d` at depth `k`, for the terminal times
 `V i`, as a family of scalar triples on the deck of the old stages restricted to `[0, V i]`. -/
@@ -630,19 +611,6 @@ lemma shortPrice (s : Start) (k : ℕ) (l : ∀ i, V i ≤ (s.old k i).endTime)
   constructor
   · positivity
   gcongr
-
-/-- The cover for the carrier `d` at depth `k` on the time intervals `[0, V i]`, built from the time
-weights `w`: the supports near `(1,1)` and `(-1,-1)` for `d = false`, and near `(1,-1)` and `(-1,1)`
-for `d = true`. -/
-def groupCover (w : Envelopes s V) (k : ℕ) (hv : ∀ i, 0 < V i)
-    (d : Bool) : Cover (s.atDepth k hv) :=
-  if d then (w.branches hv k).right else (w.branches hv k).left
-
-/-- The erasure for the carrier `d` at depth `k` on the deck with time intervals `[0, V i]`; it sets
-the angles of the other carrier to zero in the last `k` pairs of old angles. -/
-def groupKeep (w : Envelopes s V) (k : ℕ) (hv : ∀ i, 0 < V i)
-    (d : Bool) : (s.atDepth k hv).Erasure :=
-  if d then (w.branches hv k).keepB k else (w.branches hv k).keepA k
 
 include e in
 /-- Assume regularity of the old coefficients at depth `k` (`RegularOld k`), and let `k ≤ m` and `V

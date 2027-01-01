@@ -32,6 +32,17 @@ variable {m : Horizon ℕ} {D : Deck m} {S R : Cover D} {f g : D.Fn}
   {φ ψ : ℕ → Hom Plane ℝ} {u : ℕ → ℝ} {a : ℝ} {η : Bool}
   {L M : D.Erasure} {C : Space D}
 
+/-- If `f` has order `a` in either mode and `L` is saturated for `S`, then the discrepancy `f - f ∘
+L` has order `a` on `S`. -/
+lemma Order.trace (p : Saturated S L) (h : Order D η a f) :
+    TraceOrder S L a f := by
+  obtain ⟨r,u,v,k,x⟩ := h
+  refine ⟨_,_,v,k.plus k,?_⟩
+  filter_upwards [p,x] with i l t
+  have e := t.mult.sup
+  exact Freeze.Trace.of_bound _ (e.sub
+    (e.restrict _ e.rad (mul_le_of_le_one_right e.rad.le l.1.small)))
+
 namespace RapidTrace
 
 /-- The zero sequence has rate at most `a` for every real `a`. -/
@@ -128,13 +139,7 @@ lemma close (p : Saturated S L) (h : Approx D η (RapidTrace S L) f) :
     RapidTrace S L f := by
   intro a
   obtain ⟨g,b,d⟩ := h a
-  have w : Gauge m a (fun n r u => Freeze.Trace (S.set n) (L n) r u ((f-g) n)) := by
-    obtain ⟨r,u,v,k,x⟩ := d
-    refine ⟨_,_,v,k.plus k,?_⟩
-    filter_upwards [p,x] with i l t
-    have e := t.mult.sup
-    exact Freeze.Trace.of_bound _ (e.sub
-      (e.restrict _ e.rad (mul_le_of_le_one_right e.rad.le l.1.small)))
+  have w : Gauge m a (fun n r u => Freeze.Trace (S.set n) (L n) r u ((f-g) n)) := Order.trace p d
   have z : Gauge m a (fun n r u => Freeze.Trace (S.set n) (L n) r u ((f-g+g) n)) :=
     Gauge.combine w (b a) (flex _ _ _) (flex _ _ _) (· + ·) (fun _ _ i j => i.plus j)
       (fun _ _ _ _ i j => i.add j)
@@ -424,46 +429,12 @@ variable {m : Horizon ℕ} {D : Deck m} {S R : Cover D} {f g : D.Fn}
   {φ ψ : ℕ → Hom Plane ℝ} {a : ℝ} {η : Bool}
   {L M : D.Erasure} {C : Space D}
 
-/-- The discrepancy `f - f ∘ L` has order `a` near the cover `S`: at admissible radii and with sizes
-of rate at most `a`, eventually the germ of `f i - f i ∘ L i` at each point of `S.set i` is that of
-a field with the corresponding Gevrey bound. `RapidTrace S L f` is this condition for every real
-`a`. -/
-def TraceOrder (S : Cover D) (L : D.Erasure) (a : ℝ) (f : D.Fn) :=
-  Gauge m a (fun i r e => Freeze.Trace (S.set i) (L i) r e (f i))
-
-/-- If `f` has order `a` in either mode and `L` is saturated for `S`, then the discrepancy `f - f ∘
-L` has order `a` on `S`. -/
-lemma Order.trace (p : Saturated S L) (h : Order D η a f) :
-    TraceOrder S L a f := by
-  obtain ⟨r,u,v,k,x⟩ := h
-  refine ⟨_,_,v,k.plus k,?_⟩
-  filter_upwards [p,x] with i l t
-  have e := t.mult.sup
-  exact Freeze.Trace.of_bound _ (e.sub
-    (e.restrict _ e.rad (mul_le_of_le_one_right e.rad.le l.1.small)))
-
 /-- If the discrepancies of `f` and `g` for the projections `L` have order `a` on `S`, then so does
 the discrepancy of `f - g`. -/
 lemma TraceOrder.sub (b : TraceOrder S L a f) (c : TraceOrder S L a g) :
     TraceOrder S L a (f-g) :=
   Gauge.combine b c (RapidTrace.flex _ _ _) (RapidTrace.flex _ _ _) (· + ·)
     (fun _ _ i j => i.plus j) (fun _ _ _ _ i j => i.sub j)
-
-/-- If `f` is local for `S`, `L` is saturated for `S` and the discrepancy of `f` has order `a` on
-`S`, then the global difference `f - f ∘ L` has order `a` on the deck, in either mode. -/
-lemma TraceOrder.freezeError (d : TraceOrder S L a f) (h : Local S f) (p : Saturated S L)
-    (η : Bool) : Order D η a (f - freezeFn L f) := by
-  suffices q : Order D true a (f - freezeFn L f) by
-    cases η
-    · exact q.forget
-    exact q
-  obtain ⟨r,e,j,k,v⟩ := d
-  have w := (h.freeze p).1.energy.recurring
-  obtain ⟨_,_,_,_,u⟩ := h
-  refine Order.energy j ((Growth.num m 19 4).mul_left k) ?_
-  filter_upwards [u,p,v,w] with i l x y z
-  have b := y.localize l.fast.support (S.closed i) (fun q => (x.1.sat q).mp)
-  exact ⟨l.per.sub z,(x.1.error (S.tile i) l.fast b).2.2.1⟩
 
 variable {y : ((D.push φ).push ψ).Fn}
 
@@ -591,8 +562,9 @@ def Traced (C : Space D) (S R : Cover D) (L M : D.Erasure) : Prop :=
   ∀ ⦃η f⦄, InSpace C η f → RapidTrace S L f ∧ RapidTrace R M f
 
 /-- The projections that forget no angle: the identity map of each label space. -/
-def eraseNone (D : Deck m) [D.Anchored] : D.Erasure := fun _ => ContinuousLinearMap.id ℝ _
+def eraseNone (D : Deck m) : D.Erasure := fun _ => ContinuousLinearMap.id ℝ _
 
+omit [D.Anchored] in
 /-- For the identity projections every class is traced on any two covers, since `f - f ∘ id = 0`.
 This is the trivial condition at depth zero of the induction. -/
 lemma Traced.base (C : Space D) (S R : Cover D) :

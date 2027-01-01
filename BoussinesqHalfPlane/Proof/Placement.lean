@@ -125,24 +125,12 @@ theorem quadrantOn (a : σ.Flight ι Γ ht (offset (ι core) θ) (on3 (slide (ι
     let y := corrected g n δ θ X σ Z p v
     s.Gap y (gap4 r R L K M δ d) ∧ s.Close y (impact4 r R L K M δ d) := by
   let m := Mirror.map .R n
-  let u := leftDrop ι Γ n m δ
   let t := Mirror.pairDeck ι n δ core
   let θ' := offset (ι core) θ
   let X' := on3 (slide (ι core)) X
-  have l : AgreesOff (tube (tube S)) (up (up θ')) (σ.temp θ' δ ∘ u.f)
-      (upB (upB X')) (u.body (σ.path X' δ)) :=
-    pullOff u (supported a δ) (fun p i h => i ⟨h,mem_univ _⟩)
-  have z : Raw.Ready (Mirror.pairDeck ι n δ) (nextPeriods (nextPeriods Γ))
-      ht (r/2) K (load r R L δ) (up (up θ')) (upB (upB X')) (tube (tube S))
-      (firstPacket ι Γ n δ θ' X' σ) :=
-    ⟨projectDense u (a.dense q),l,(a.packet.stable a.steady δ).up,u.vanishes slope⟩
-  have ready := z.shifted (-t)
-  have y (f : Field P T) := undoShift (ι:=ι) t rfl f
-  have bdy : on3 (slide (-t)) (upB (upB X')) = upB (upB X) :=
-    Prod.ext (Prod.ext (y _) (y _)) (Prod.ext (Prod.ext (y _) (y _)) (Prod.ext (y _) (y _)))
-  rw [bdy,show offset (-t) (up (up θ')) = up (up θ) from y θ] at ready
+  have ready := readyOn a q slope
   have eq := fourLocal (h.extend n δ) ready.off
-    (fun y d => insideOn old small (p:=y.1.1) d.1.1) p i j
+    (fun y d => let k := insideOn old small (p:=y.1.1) d.1.1; ⟨k.1,k.2.1⟩) p i j
   let κ := Mirror.pairDeck ι n δ
   let joint := jointTrial g n δ θ X σ
   have lft : atPath κ joint.heat joint.path p v =

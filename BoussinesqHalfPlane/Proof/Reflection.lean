@@ -111,13 +111,8 @@ lemma mp : MeasurePreserving (map m) volume volume := by
   · exact n.prod e
 
 /-- The reflection `map m` as a measurable equivalence of the plane, with itself as inverse. -/
-def equiv : Plane ≃ᵐ Plane where
-  toFun := map m
-  invFun := map m
-  left_inv := invol m
-  right_inv := invol m
-  measurable_toFun := (mp m).measurable
-  measurable_invFun := (mp m).measurable
+def equiv : Plane ≃ᵐ Plane :=
+  MeasurableEquiv.ofInvolutive (map m) (invol m) (mp m).measurable
 
 /-- Composition with the reflection, `u ↦ u(m ·)`, as a continuous linear map of `H = L²(ℝ²)` to
 itself. -/
@@ -544,11 +539,6 @@ def base (m : Axis) : Lift m Rest.base Rest.base where
   phys _ := rfl
   anchor _ := rfl
 
-/-- The projection `((p, a), b) ↦ π p` from the label space with two added phases to the plane. It
-is the anchor of the extended lifts. -/
-def drop (π : Hom P Plane) : Hom ((P × ℝ) × ℝ) Plane :=
-  (π.comp (fst ℝ P ℝ)).comp (fst ℝ (P × ℝ) ℝ)
-
 /-- The embedding of the physical plane after adding two phases, `x ↦ ((ι x, n · x / δ), (R n) · x /
 δ)`. The first phase belongs to the covector `n` and the second to its reflection `R n = (n₁, -n₂)`
 across the wall. No linear independence of `n` and `R n` is assumed. -/
@@ -602,7 +592,7 @@ lemma swap_phys (n : Plane) (δ : ℝ) (x : Plane) :
 /-- The lift of the reflection `m` to the label space with the two phases of `n` and `R n`. Its
 label map is `swap`, its embedding is `pairDeck ι n δ`, and its anchor is the old anchor `π`
 composed with the projection that forgets both phases. -/
-def extend (n : Plane) (δ : ℝ) : Lift m (pairDeck ι n δ) (drop π) where
+def extend (n : Plane) (δ : ℝ) : Lift m (pairDeck ι n δ) (liftAnchor (liftAnchor π)) where
   label := l.swap
   bound := l.swap_norm
   phys := l.swap_phys n δ

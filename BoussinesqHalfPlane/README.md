@@ -133,13 +133,17 @@ The theorem says that such a solution exists for one datum. It does not say more
 
 The proposition `FiniteTimeBlowup` was written in the zoo as an existence-only corollary of Theorem 1 of Chen
 and Hou, *Stable nearly self-similar blowup of the 2D Boussinesq and 3D Euler equations with smooth data I:
-Analysis* ([arXiv:2210.07191](https://arxiv.org/abs/2210.07191); p. 2 of the version of 9 December 2026). The
-proof here is a different proof of that corollary, by a different mechanism. It does not reproduce their
-theorem.
+Analysis* ([arXiv:2210.07191v4](https://arxiv.org/abs/2210.07191v4): Theorem 1, p. 2; the system
+(2.3a)–(2.3c) with $\psi=0$ on the wall, p. 5; the symmetry (Sym), p. 6). The zoo's statements follow the
+authors' version of 9 December 2026, which is not the public one; see the
+[Boundary README](../BoussinesqBlowup/Boundary/README.md). The proof here is a different proof of that
+corollary, by a different mechanism. It does not reproduce their theorem.
 
 | | Chen–Hou, Part I, Theorem 1 | This library |
 | --- | --- | --- |
-| Data | all smooth, compactly supported symmetric data near an approximate profile (in the zoo's form) | one datum |
+| Data | a family of smooth symmetric data with finite-energy velocity, and stability for data near an approximate profile; the printed theorem does not ask for compact support, which appears at the end of Theorem 3 (p. 6) and in the zoo's form | one datum, smooth, symmetric and compactly supported |
+| Meaning of the blowup | "develops a singularity" in finite time | $\sup_{x_2>0}\lvert\omega\rvert\to\infty$ as $t\to T$ |
+| Class of the solution | not specified in the theorem | $\omega,\theta$ jointly $C^1$ in space and time and $C^\infty$ in space on $x_2\ge0$, $\psi$ of class $C^2$ in space, finite energy and bounded vorticity at each $t<T$ |
 | Role of the wall | essential: the growth is at the wall | passive: $\omega=\theta=0$ on the wall |
 | Mechanism | an approximate self-similar profile and its stability | infinitely many oscillating packets, each amplified by the shear of the one before |
 | Location of the growth | the origin, on the wall | not stated; in the proof the growing vorticity is on particles with labels near $(1,1)$, chosen depending on the size wanted |
@@ -168,8 +172,11 @@ on a line, and it does not provide compactly supported vorticity.
 
 The successive-shear mechanism in both libraries is due to Xi Chen, Hedong Hou and Haoling Xiang, *On
 finite-time blow-up of the 2D inviscid Boussinesq equations*,
-[hexagon:2611.00792v1](https://hexagonmath.org/abs/2611.00792), who use it on the torus $\mathbb T^2$. Their
-theorem is not a hypothesis here and is not formalized here.
+[hexagon:2611.00792v1](https://hexagonmath.org/abs/2611.00792), who use it for the same system, their
+equation (B) on p. 1, on the torus $\mathbb T^2$. Their Theorem 1.1 (pp. 1–2) gives odd, mean-zero smooth
+periodic data whose unique smooth solution has a finite maximal time, with the temperature gradient at the
+origin unbounded in the sense of an upper limit. That theorem is not a hypothesis here and is not formalized
+here.
 
 ## The idea of the proof
 
@@ -516,10 +523,11 @@ intervals at once:
 
 *The induction.* At depth $0$ the class consists of all fields with the basic bounds, and the claim is the
 bound for the inverse on each interval ([`baseOld`](Proof/CutInduction.lean),
-[`stableCuts`](Proof/CutInduction.lean)). Given depth $k$, the trial of the next insertion is expanded into
-its leading part and $\mu_\ast$ times a member of the new class ([`trialFlow`](Proof/Induction.lean),
-[`trialStress`](Proof/Induction.lean)). Coefficients are restricted to the shorter interval, but the repair of
-step 6 is *solved again* there ([`RegularOld.repairShort`](Proof/Admission.lean)), using `RegularOld k` at the
+[`stableCuts`](Proof/CutInduction.lean)). The deformation gradient and the gradient of the net
+acceleration of the trial of the next insertion are expanded into their leading part and $\mu_\ast$ times an
+explicit remainder ([`trialFlow`](Proof/Induction.lean), [`trialStress`](Proof/Induction.lean)). Given depth
+$k$, the remainders belong to the new class ([`RegularOld.near`](Proof/Induction.lean)). Coefficients are
+restricted to the shorter interval, but the repair of step 6 is *solved again* there ([`RegularOld.repairShort`](Proof/Admission.lean)), using `RegularOld k` at the
 new end time. This gives depth $k+1$ ([`PrincipalData.next`](Proof/CutInduction.lean)). The step holds for
 every start and depth ([`Start.singleStep`](Proof/Induction.lean)), and [`propagate`](Proof/CutInduction.lean)
 concludes `RegularOld k` for all $k$ and `Windows`.
@@ -641,9 +649,10 @@ describes its part of the argument.
 | Half-plane (step 10) | [StreamFunction](Proof/StreamFunction.lean), [HalfPlane](Proof/HalfPlane.lean) | stream function, wall condition, the proposition |
 | Forms of the statement | [Freestanding](Proof/Freestanding.lean) | the statement over Mathlib alone and its equivalence with the proposition of the zoo; outside the chain, imported by `Solution.lean` |
 
-The modules extend the namespaces of the whole-plane library, for example
+The modules of the chain extend the namespaces of the whole-plane library, for example
 `BoussinesqWholePlane.Fiber.CompactRepair.Paired`, because they continue its definitions. The two final
-theorems are in the namespace `BoussinesqHalfPlane`.
+theorems and the declarations of [Freestanding.lean](Proof/Freestanding.lean) are in the namespace
+`BoussinesqHalfPlane`.
 
 ## What is reused from the whole-plane library
 
@@ -671,7 +680,13 @@ For this reuse two bounds on the number of angles in the whole-plane library wer
 adds two angles. [`Dimension`](../BoussinesqWholePlane/Proof/Scales.lean) now asks for "at most linear in the
 index of the stage" instead of "at most the index, plus a constant", and the bound in
 [`Slot`](../BoussinesqWholePlane/Proof/Choice.lean) is now twice the index instead of the index. The lemmas
-that depend on them were adapted. The statements of the final whole-plane theorems do not change.
+that depend on them were adapted. Four other parts of that library are now stated in a more general or more
+explicit form, so that both libraries use one version: a linear correction without a condition at the final time
+([`Repair`](../BoussinesqWholePlane/Proof/Newton.lean)), the limit of any sequence of Newton states
+([`Dense.Limit`](../BoussinesqWholePlane/Proof/Dense.lean)), the explicit wave profile
+([`fixedProfile`](../BoussinesqWholePlane/Proof/Canvas.lean)), and multiplication by a bounded continuous
+function on $L^q$ ([`mulLp`](../BoussinesqWholePlane/Proof/Leray.lean)). The statements of the final
+whole-plane theorems do not change.
 
 New here are the reflections and the four packets, the mixed end condition and the exterior invariant, the
 treatment of inactive angles, the repair on two carriers with its induction over time intervals, the
@@ -709,7 +724,7 @@ To see the axioms, put the following in a new file and run `lake env lean` on it
 `propext`, `Classical.choice` and `Quot.sound`.
 
 ```lean
-import BoussinesqHalfPlane
+import BoussinesqHalfPlane.Solution
 
 #print axioms BoussinesqHalfPlane.unforced_blowup
 #print axioms BoussinesqHalfPlane.finiteTimeBlowup
@@ -720,10 +735,10 @@ Results:
 | Check | Result |
 | --- | --- |
 | `lake build BoussinesqHalfPlane` | Succeeds, with warnings treated as errors and no `sorry`. |
-| `lake build BoussinesqWholePlane` after the changes to `Dimension` and `Slot` | Succeeds. The statements of its final theorems are unchanged, and it passed the same kinds of check again: axioms, Comparator for both of its statement files, NanoDa, the kernel replay, and the rejection of two altered statements. |
+| `lake build BoussinesqWholePlane` after the changes described [above](#what-is-reused-from-the-whole-plane-library) | Succeeds. The statements of its final theorems are unchanged, and it passed the same kinds of check again: axioms, Comparator for both of its statement files, NanoDa, the kernel replay, and the rejection of two altered statements. |
 | Axioms of the two theorems | `propext`, `Classical.choice` and `Quot.sound` only. |
 | Comparator | Accepted, on separately generated exports of the statement and of the proof, outside the sandbox. A sandboxed run from a fresh clone has not been made. |
-| NanoDa | 72,614 declarations checked with no errors, and the same three axioms. |
+| NanoDa | 72,638 declarations checked with no errors, and the same three axioms. |
 | Replay in Lean's kernel | Succeeds from an empty environment for the theorem and everything it uses, including the part of Mathlib, and the kernel accepts the theorem as a proof of a copy of the statement that imports Mathlib only. |
 | Altered statements | Three were tried and all were rejected: the sign of $\partial_1\Theta$ reversed, $\Psi = 0$ required where $x_1 = 0$ and not on the wall, and growth of the vorticity required at every point. |
 
@@ -733,10 +748,11 @@ Results:
   direction of the contributor ([aravindkarthigeyan](https://github.com/aravindkarthigeyan)). Anthropic's
   Claude ported the proof to this repository, removed what the whole-plane library already contains, regrouped
   and cleaned the modules, and wrote the docstrings and this README. See also [AI_USAGE.md](../AI_USAGE.md).
-* **Review.** An AI review read the statement and the argument in the source. It is not independent of the
-  documentation, which was also written by an AI system, and it does not replace a human reader. **No human
-  mathematician has reviewed the proof or the mathematics in this README.** The argument has not been peer
-  reviewed.
+* **Review.** AI models read the statement, the structure of the construction, the docstrings and this README.
+  They did not read every proof line by line, and their search for results that the zoo already has was not
+  exhaustive. They are not independent of the documentation, which was also written by an AI system, and they
+  do not replace a human reader. **No human mathematician has reviewed the proof or the mathematics in this
+  README.** The argument has not been peer reviewed.
 * **What a check means.** Lean's kernel checks that a proof proves its statement. It does not check that the
   statement says what is intended. Readers should compare the [statement
   file](../ComparatorChallenges/BoussinesqHalfPlane.lean) and
@@ -752,7 +768,7 @@ Results:
 * X. Chen, H. Hou and H. Xiang, *On finite-time blow-up of the 2D inviscid Boussinesq equations*,
   [hexagon:2611.00792v1](https://hexagonmath.org/abs/2611.00792). The mechanism, on the torus.
 * J. Chen and T. Y. Hou, *Stable nearly self-similar blowup of the 2D Boussinesq and 3D Euler equations with
-  smooth data I: Analysis*, [arXiv:2210.07191](https://arxiv.org/abs/2210.07191), and *II: Rigorous numerics*,
+  smooth data I: Analysis*, [arXiv:2210.07191v4](https://arxiv.org/abs/2210.07191v4), and *II: Rigorous numerics*,
   [arXiv:2305.05660v3](https://arxiv.org/abs/2305.05660v3). Boundary blowup, a different and stronger kind of
   result.
 * G. Luo and T. Y. Hou, *Potentially singular solutions of the 3D axisymmetric Euler equations*, Proc. Natl.

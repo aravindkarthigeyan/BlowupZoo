@@ -64,8 +64,9 @@ proves, on the ladder and beside it:
   to infinity in finite time. AI systems produced the proof and companion under human direction. The argument
   has not been peer reviewed. In the upper half-plane, [`BoussinesqHalfPlane/`](BoussinesqHalfPlane/README.md) proves
   without hypotheses that one smooth, compactly supported, symmetric datum has a classical solution of finite energy
-  whose vorticity has supremum tending to infinity in finite time. Uniqueness is not stated. The solution is the restriction of a reflected whole-plane solution, with zero vorticity on the
-  wall, so this is not the boundary scenario of Chen and Hou and it does not discharge the bounds of their theorems.
+  whose vorticity has supremum tending to infinity in finite time. Uniqueness is not stated. The solution is the
+  restriction of a reflected whole-plane solution, with zero vorticity on the wall, so this is not the boundary
+  scenario of Chen and Hou and it does not discharge the bounds of their theorems.
   It was produced in the same way and has not been peer reviewed either.
 - **Classical examples and one-dimensional models.** The ODE $u' = u^p$ ([`PowerODE/`](PowerODE/README.md)), the inviscid
   Burgers equation ([`Burgers/`](Burgers/README.md)), the heat equation with source $u^2$ on an interval ([`Heat/`](Heat/README.md))

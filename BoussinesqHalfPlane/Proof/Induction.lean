@@ -237,7 +237,7 @@ variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P] {T : ℝ}
 /-- The values at the point p of the flux defect of σ, with its two time derivatives, and of the
 momentum defect of σ, taken with embedding ι and wavelength δ. -/
 def residual (ι : Hom Plane P) (δ : ℝ) (p : P × ℝ) (σ : Signal P T) :=
-  (on3 (Balance.atVec p) (σ.defect ι δ),Balance.atVec p (σ.error ι δ))
+  (on3 (fun x => atVector x p) (σ.defect ι δ),atVector (σ.error ι δ) p)
 
 /-- The type of the values recorded by `view`: the displacement triple, the temperature, the flux
 primitive triple and the pressure primitive, each scalar being a continuous path on [0,T]. -/
@@ -264,10 +264,10 @@ lemma residual_congr (ι : Hom Plane P) (δ : ℝ) {p : P × ℝ} {σ τ : Signa
   have f (v : P × ℝ) : column v σ.flow.2.1 p = column v τ.flow.2.1 p := g (fun t => t.2.2.1.2.1) v
   have j (v : P × ℝ) : column v σ.flow.2.2 p = column v τ.flow.2.2 p := g (fun t => t.2.2.1.2.2) v
   have k (v : P × ℝ) : column v σ.press p = column v τ.press p := g (fun t => t.2.2.2) v
-  simp only [view,on3,Balance.atVec,Prod.mk.injEq] at i
+  simp only [view,on3,atVector,Prod.mk.injEq] at i
   simp only [residual,Signal.defect,Signal.error,Signal.drift,Signal.force,jetFlux,coil,
     jetMul,jetCol,parallel,acrossRow,rows,stream,grad,dx,dy,perp,turn,D,times,pair,net,forcing,
-    Balance.atVec,on3,Prod.smul_fst,Prod.smul_snd,Prod.fst_sub,
+    atVector,on3,Prod.smul_fst,Prod.smul_snd,Prod.fst_sub,
     Prod.snd_sub,Prod.fst_neg,Prod.snd_neg,Pi.smul_apply,Pi.neg_apply,Pi.add_apply,Pi.sub_apply,
     Pi.mul_apply,x,a,b,c,e,f,j,k,i.1.1.1,i.1.2.1.1,i.1.2.2.1,i.1.2.2.2,i.2.1]
 
@@ -280,7 +280,7 @@ lemma residual_zero (ι : Hom Plane P) (δ : ℝ) {p : P × ℝ} {σ : Signal P 
   rw [residual_congr (τ:=τ) ι δ h]
   simp [τ,residual,Signal.defect,Signal.error,Signal.drift,Signal.force,jetFlux,coil,
     jetMul,jetCol,parallel,acrossRow,rows,stream,grad,dx,dy,perp,turn,D,times,pair,net,forcing,
-    Balance.atVec,on3,col_zero,Prod.ext_iff]
+    atVector,on3,col_zero,Prod.ext_iff]
 
 /-- If the values of σ are everywhere the sum of those of τ and κ, and at least one of τ and κ
 vanishes in a neighbourhood of p, then the defects of σ at p are the sum of the defects of τ and κ
@@ -315,14 +315,14 @@ lemma lifted_add {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P] {T : ℝ}
   unfold lifted
   rw [Raw.packet_sum]
   have v (x y z : Vec (P × ℝ) T)
-      (j : ∀ p, Balance.atVec p x = Balance.atVec p y + Balance.atVec p z) :
+      (j : ∀ p, atVector x p = atVector y p + atVector z p) :
       Balance.liftV (selectDrop d) y + Balance.liftV (selectDrop d) z =
       Balance.liftV (selectDrop d) x :=
     Prod.ext (funext fun p => congrArg Prod.fst (j (selectDrop d p)).symm)
       (funext fun p => congrArg Prod.snd (j (selectDrop d p)).symm)
   have w (x y z : Body (P × ℝ) T)
-      (j : ∀ p, on3 (Balance.atVec p) x =
-        on3 (Balance.atVec p) y + on3 (Balance.atVec p) z) :
+      (j : ∀ p, on3 (fun x => atVector x p) x =
+        on3 (fun x => atVector x p) y + on3 (fun x => atVector x p) z) :
       on3 (Balance.liftV (selectDrop d)) y + on3 (Balance.liftV (selectDrop d)) z =
       on3 (Balance.liftV (selectDrop d)) x :=
     Prod.ext (v x.1 y.1 z.1 fun p => congrArg Prod.fst (j p))

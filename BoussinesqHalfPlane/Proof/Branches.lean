@@ -9,19 +9,100 @@ import BoussinesqHalfPlane.Proof.Freezing
 /-!
 # Frozen local fields and the two carrier branches
 
-The first part passes from single fields to sequences on a deck. `RapidTrace` asks for discrepancy
-bounds of every order, and `Local.freezeError` shows that a local field with this property agrees
-with its frozen version up to an error of any prescribed order in the energy norm. `Local.absorbCut`
-and `Local.intoSpace` then place a local field of one insertion, after restriction in time, into the
-class of the preceding pair of angles.
+The first part defines two projections of a label space with two new angles, `leftProjection` and
+`rightProjection`; each keeps one new angle and sets the other to zero.
 
-The second part defines two projections of a label space with two new angles, `leftProjection` and
-`rightProjection`; each keeps one new angle and sets the other to zero. The third part treats the
-four centers `(±1,±1)` of a paired insertion. The two centers exchanged by the point reflection `-1`
-share a carrier and one projection; the other two use the projection conjugated by the reflection
-`(x,y) ↦ (x,-y)`. `Actions.bothFrozen`, `Actions.bothTile` and `Actions.bothDisjoint` give the
-invariance of the two supports, their tile constant and their disjointness.
+The second part passes from single fields to sequences on a deck. `TraceOrder` bounds the
+discrepancy to one order and `RapidTrace` to every order, and `Local.freezeError` shows that a local
+field with this property agrees with its frozen version up to an error of any prescribed order in
+the energy norm. `Local.absorbCut` and `Local.intoSpace` then place a local field of one insertion,
+after restriction in time, into the class of the preceding pair of angles.
+
+The third part treats the four centers `(±1,±1)` of a paired insertion. The two centers exchanged by
+the point reflection `-1` share a carrier and one projection; the other two use the projection
+conjugated by the reflection `(x,y) ↦ (x,-y)`. `Actions.bothFrozen`, `Actions.bothTile` and
+`Actions.bothDisjoint` give the invariance of the two supports, their tile constant and their
+disjointness.
 -/
+
+namespace BoussinesqWholePlane.Fiber.CompactRepair.Paired
+
+noncomputable section
+
+open Set Endpoint ContinuousLinearMap
+
+variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
+  {T A B D E K r : ℝ} {S R : Set P} {ρ : Clock T}
+  {f g h u : Field P T} {L M : Hom P P}
+
+namespace Freeze.Trace
+
+/-- If `f` and `g` satisfy `Trace S L r` with constants `E` and `D`, then `f + g` satisfies it with
+the constant `E + D`. -/
+lemma add (a : Trace S L r E f) (b : Trace S L r D g) :
+    Trace S L r (E+D) (f+g) := by
+  obtain ⟨x,i,j⟩ := a
+  obtain ⟨y,k,l⟩ := b
+  refine ⟨_,i.add k,?_⟩
+  intro p hp
+  have z : f+g - (f+g) ∘ L = (f - f ∘ L) + (g - g ∘ L) := by
+    funext q
+    simp only [Pi.add_apply,Pi.sub_apply,Function.comp_apply]
+    abel
+  rw [z]
+  exact (j p hp).add (l p hp)
+
+end Freeze.Trace
+
+namespace Layer
+
+/-- The map `((p, x), y) ↦ ((L p, x), 0)` of the label space with two new angles: it applies `L` to
+the old label, keeps the first new angle and sets the second to zero. -/
+def leftProjection (L : Hom P P) : Hom ((P × ℝ) × ℝ) ((P × ℝ) × ℝ) :=
+  ((Freeze.withAngle L).comp (fst ℝ (P × ℝ) ℝ)).prod 0
+
+/-- The map `((p, x), y) ↦ ((L p, 0), y)` of the label space with two new angles: it applies `L` to
+the old label, sets the first new angle to zero and keeps the second. -/
+def rightProjection (L : Hom P P) : Hom ((P × ℝ) × ℝ) ((P × ℝ) × ℝ) :=
+  (L.prodMap (0 : Hom ℝ ℝ)).prodMap (ContinuousLinearMap.id ℝ ℝ)
+
+/-- If `L` is a projection compatible with `S`, then `leftProjection L` is a projection compatible
+with the cylinder `(S × ℝ) × ℝ`. -/
+lemma leftFreeze (v : Freeze S L) :
+    Freeze (tube (tube S)) (leftProjection L) := by
+  refine ⟨?_,fun p => Prod.ext (Prod.ext (v.twice _) rfl) rfl,fun p => ?_⟩
+  swap
+  · simp only [tube,mem_prod,mem_univ,and_true]
+    exact v.sat _
+  apply opNorm_le_bound _ zero_le_one
+  intro p
+  have i := L.le_of_opNorm_le v.small p.1.1
+  rw [one_mul] at i ⊢
+  change ‖((L p.1.1,p.1.2),(0:ℝ))‖ ≤ _
+  simp only [Prod.norm_def,norm_zero]
+  exact max_le_max (max_le_max i le_rfl) (norm_nonneg _)
+
+/-- If `L` is a projection compatible with `S`, then `rightProjection L` is a projection compatible
+with the cylinder `(S × ℝ) × ℝ`. -/
+lemma rightFreeze (v : Freeze S L) :
+    Freeze (tube (tube S)) (rightProjection L) := by
+  refine ⟨?_,fun p => Prod.ext (Prod.ext (v.twice _) rfl) rfl,fun p => ?_⟩
+  swap
+  · simp only [tube,mem_prod,mem_univ,and_true]
+    exact v.sat _
+  apply opNorm_le_bound _ zero_le_one
+  intro p
+  have i := L.le_of_opNorm_le v.small p.1.1
+  rw [one_mul] at i ⊢
+  change ‖((L p.1.1,(0:ℝ)),p.2)‖ ≤ _
+  simp only [Prod.norm_def,norm_zero]
+  exact max_le_max (max_le_max i (norm_nonneg _)) le_rfl
+
+end Layer
+
+end
+
+end BoussinesqWholePlane.Fiber.CompactRepair.Paired
 
 namespace BoussinesqWholePlane.Fiber.Phase
 
@@ -44,12 +125,19 @@ cover (`Freeze`) and maps the periods `Γ i` into themselves. -/
 def Saturated (S : Cover D) (L : D.Erasure) : Prop :=
   ∀ᶠ i in m.along, Freeze (S.set i) (L i) ∧ MapsTo (L i) (D.Γ i) (D.Γ i)
 
+/-- The discrepancy `f - f ∘ L` has order `a` near the cover `S`: at admissible radii and with sizes
+of rate at most `a`, eventually the germ of `f i - f i ∘ L i` at each point of `S.set i` is that of
+a field with the corresponding Gevrey bound. `RapidTrace S L f` is this condition for every real
+`a`. -/
+def TraceOrder (S : Cover D) (L : D.Erasure) (a : ℝ) (f : D.Fn) : Prop :=
+  Gauge m a (fun i r e => Freeze.Trace (S.set i) (L i) r e (f i))
+
 /-- The change of `f` under `L` is negligible near the support of the cover `S`: for every real `a`,
 however negative, there are admissible radii `r i` and constants `e i` of rate at most `a` at index
 19 with `Freeze.Trace (S.set i) (L i) (r i) (e i) (f i)` eventually. The radii and constants may
 depend on `a`. -/
 def RapidTrace (S : Cover D) (L : D.Erasure) (f : D.Fn) : Prop :=
-  ∀ a : ℝ, Gauge m a (fun i r e => Freeze.Trace (S.set i) (L i) r e (f i))
+  ∀ a : ℝ, TraceOrder S L a f
 
 /-- The family `f` is local for the cover `S`, and eventually `f i` is invariant under `L i`. -/
 def FrozenLocal (S : Cover D) (L : D.Erasure) (f : D.Fn) : Prop :=
@@ -70,19 +158,28 @@ lemma Local.freeze (h : Local S f) (p : Saturated S L) :
   simp only [freezeFn,Function.comp_apply,map_add]
   exact k.per _ (j.2 hz) _
 
-/-- Let `f` be local for the cover `S`, let `L` be saturated for `S`, and let the change of `f`
-under `L` be negligible near `S` (`RapidTrace`). Then `f - f ∘ L` has order `a` in the energy mode
-for every real `a`. The local bound is first made global in the sup norm and then turned into an
-energy bound by the tile constant `4` of the cover. -/
-lemma Local.freezeError (h : Local S f) (p : Saturated S L) (d : RapidTrace S L f)
-    (a : ℝ) : Order D true a (f - freezeFn L f) := by
-  obtain ⟨r,e,j,k,v⟩ := d a
+/-- If `f` is local for `S`, `L` is saturated for `S` and the discrepancy of `f` has order `a` on
+`S`, then the global difference `f - f ∘ L` has order `a` on the deck, in either mode. -/
+lemma TraceOrder.freezeError (d : TraceOrder S L a f) (h : Local S f) (p : Saturated S L)
+    (η : Bool) : Order D η a (f - freezeFn L f) := by
+  suffices q : Order D true a (f - freezeFn L f) by
+    cases η
+    · exact q.forget
+    exact q
+  obtain ⟨r,e,j,k,v⟩ := d
   have w := (h.freeze p).1.energy.recurring
   obtain ⟨_,_,_,_,u⟩ := h
   refine Order.energy j ((Growth.num m 19 4).mul_left k) ?_
   filter_upwards [u,p,v,w] with i l x y z
   have b := y.localize l.fast.support (S.closed i) (fun q => (x.1.sat q).mp)
   exact ⟨l.per.sub z,(x.1.error (S.tile i) l.fast b).2.2.1⟩
+
+/-- Let `f` be local for the cover `S`, let `L` be saturated for `S`, and let the change of `f`
+under `L` be negligible near `S` (`RapidTrace`). Then `f - f ∘ L` has order `a` in the energy mode
+for every real `a`. -/
+lemma Local.freezeError (h : Local S f) (p : Saturated S L) (d : RapidTrace S L f)
+    (a : ℝ) : Order D true a (f - freezeFn L f) :=
+  (d a).freezeError h p true
 
 /-- The extension of the maps `L` to the deck with one more angle that keeps the new angle: `(p, z)
 ↦ (L i p, z)`. -/
@@ -92,8 +189,7 @@ def keepActive (L : D.Erasure) (φ : ℕ → Hom Plane ℝ) : (D.push φ).Erasur
 /-- The extension of the maps `L` to the deck with two more angles that keeps the first new angle
 and sets the second to zero: `((p, x), y) ↦ ((L i p, x), 0)`. -/
 def omitSecond (L : D.Erasure) (φ ψ : ℕ → Hom Plane ℝ) :
-    ((D.push φ).push ψ).Erasure := fun i =>
-  ((Freeze.withAngle (L i)).comp (ContinuousLinearMap.fst ℝ (D.P i × ℝ) ℝ)).prod 0
+    ((D.push φ).push ψ).Erasure := fun i => Layer.leftProjection (L i)
 
 /-- If `L` is saturated for the cover `S`, then `(p, z) ↦ (L i p, z)` is saturated for the lifted
 cover on the deck with one more angle. -/
@@ -180,85 +276,6 @@ end
 end
 
 end BoussinesqWholePlane.Fiber.Phase
-
-namespace BoussinesqWholePlane.Fiber.CompactRepair.Paired
-
-noncomputable section
-
-open Set Endpoint ContinuousLinearMap
-
-variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
-  {T A B D E K r : ℝ} {S R : Set P} {ρ : Clock T}
-  {f g h u : Field P T} {L M : Hom P P}
-
-namespace Freeze.Trace
-
-/-- If `f` and `g` satisfy `Trace S L r` with constants `E` and `D`, then `f + g` satisfies it with
-the constant `E + D`. -/
-lemma add (a : Trace S L r E f) (b : Trace S L r D g) :
-    Trace S L r (E+D) (f+g) := by
-  obtain ⟨x,i,j⟩ := a
-  obtain ⟨y,k,l⟩ := b
-  refine ⟨_,i.add k,?_⟩
-  intro p hp
-  have z : f+g - (f+g) ∘ L = (f - f ∘ L) + (g - g ∘ L) := by
-    funext q
-    simp only [Pi.add_apply,Pi.sub_apply,Function.comp_apply]
-    abel
-  rw [z]
-  exact (j p hp).add (l p hp)
-
-end Freeze.Trace
-
-namespace Layer
-
-/-- The map `((p, x), y) ↦ ((L p, x), 0)` of the label space with two new angles: it applies `L` to
-the old label, keeps the first new angle and sets the second to zero. -/
-def leftProjection (L : Hom P P) : Hom ((P × ℝ) × ℝ) ((P × ℝ) × ℝ) :=
-  ((Freeze.withAngle L).comp (fst ℝ (P × ℝ) ℝ)).prod 0
-
-/-- The map `((p, x), y) ↦ ((L p, 0), y)` of the label space with two new angles: it applies `L` to
-the old label, sets the first new angle to zero and keeps the second. -/
-def rightProjection (L : Hom P P) : Hom ((P × ℝ) × ℝ) ((P × ℝ) × ℝ) :=
-  (L.prodMap (0 : Hom ℝ ℝ)).prodMap (ContinuousLinearMap.id ℝ ℝ)
-
-/-- If `L` is a projection compatible with `S`, then `leftProjection L` is a projection compatible
-with the cylinder `(S × ℝ) × ℝ`. -/
-lemma leftFreeze (v : Freeze S L) :
-    Freeze (tube (tube S)) (leftProjection L) := by
-  refine ⟨?_,fun p => Prod.ext (Prod.ext (v.twice _) rfl) rfl,fun p => ?_⟩
-  swap
-  · simp only [tube,mem_prod,mem_univ,and_true]
-    exact v.sat _
-  apply opNorm_le_bound _ zero_le_one
-  intro p
-  have i := L.le_of_opNorm_le v.small p.1.1
-  rw [one_mul] at i ⊢
-  change ‖((L p.1.1,p.1.2),(0:ℝ))‖ ≤ _
-  simp only [Prod.norm_def,norm_zero]
-  exact max_le_max (max_le_max i le_rfl) (norm_nonneg _)
-
-/-- If `L` is a projection compatible with `S`, then `rightProjection L` is a projection compatible
-with the cylinder `(S × ℝ) × ℝ`. -/
-lemma rightFreeze (v : Freeze S L) :
-    Freeze (tube (tube S)) (rightProjection L) := by
-  refine ⟨?_,fun p => Prod.ext (Prod.ext (v.twice _) rfl) rfl,fun p => ?_⟩
-  swap
-  · simp only [tube,mem_prod,mem_univ,and_true]
-    exact v.sat _
-  apply opNorm_le_bound _ zero_le_one
-  intro p
-  have i := L.le_of_opNorm_le v.small p.1.1
-  rw [one_mul] at i ⊢
-  change ‖((L p.1.1,(0:ℝ)),p.2)‖ ≤ _
-  simp only [Prod.norm_def,norm_zero]
-  exact max_le_max (max_le_max i (norm_nonneg _)) le_rfl
-
-end Layer
-
-end
-
-end BoussinesqWholePlane.Fiber.CompactRepair.Paired
 
 namespace BoussinesqWholePlane.Fiber.CompactRepair.Paired
 

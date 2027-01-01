@@ -64,14 +64,14 @@ variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 variable {b' : Signal P T}
 
-/-- If `Calm` holds on `far π` for `X` and `θ`, both smooth, then at every label `p` with `‖π p‖ >
-4` the two derivatives `∂₁θ` and `∂₂θ` along `ι` vanish at all times. -/
+/-- If `Calm` holds on `far π` for `X` and `θ`, both smooth, then at every label `p` with `‖π p‖ ≥
+2` the two derivatives `∂₁θ` and `∂₂θ` along `ι` vanish at all times. -/
 lemma calm_grad (h : Calm ι (far π) ht B θ X)
-    (x : Nice X) (heat : Reg θ) (p : P) (i : 4 < ‖π p‖) :
+    (x : Nice X) (heat : Reg θ) (p : P) (i : p ∈ far π) :
     dx ι θ p = 0 ∧ dy ι θ p = 0 := by
   have f : Good (forcing θ) := ⟨contDiff_const,heat⟩
   have k (t : Time T) : entries (D ι (forcing θ)) p t = 0 := by
-    have g := h.flat p (show p ∈ far π from (by norm_num : (2:ℝ) ≤ 4).trans i.le) t
+    have g := h.flat p i t
     rw [net,D_sub ι x.c f] at g
     change entries (D ι X.2.2) p t =
       entries (D ι X.2.2) p t - entries (D ι (forcing θ)) p t at g
@@ -229,7 +229,8 @@ theorem Controlled.zero {G : Plane → Quad ℝ} (c : Controlled G) (a : Plane) 
   cases c with
   | @stage P _ _ T r m A ι Γ π ht d θ X q h t =>
     have j : 4 < ‖π (ι a)‖ := by rw [h.anchor.right];exact i
-    obtain ⟨u,v⟩ := calm_grad h.calm q.energy.nice q.heat.smooth (ι a) j
+    obtain ⟨u,v⟩ := calm_grad h.calm q.energy.nice q.heat.smooth (ι a)
+      (show ι a ∈ far π from (by norm_num : (2:ℝ) ≤ 4).trans j.le)
     exact (transported q.exactPath q.stored q.energy q.heat u v t).trans (h.zero _ j)
 
 end Slice

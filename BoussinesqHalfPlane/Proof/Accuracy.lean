@@ -41,17 +41,16 @@ lemma Raw.join_local_left {d' : Raw P T} (off : AgreesOff A θ d'.heat X d'.path
 
 /-- The fourfold trial over the closed first quadrant. Let the background `(θ, X)` be invariant
 under the reflections `g`, and let the trial `d` agree with it near every label outside a set `A`
-whose physical points lie in the open first quadrant and have norm less than `2`. If both
-coordinates of `π p` are nonnegative, then `four g θ X d` and `d` have the same temperature and
-displacement triple, as functions of time, at all labels in a neighbourhood of `p`. Hence all their
-label derivatives at `p` agree. -/
+whose physical points lie in the open first quadrant. If both coordinates of `π p` are nonnegative,
+then `four g θ X d` and `d` have the same temperature and displacement triple, as functions of time,
+at all labels in a neighbourhood of `p`. Hence all their label derivatives at `p` agree. -/
 theorem fourLocal (h : Reflections g θ X) (off : AgreesOff A θ d.heat X d.path)
-    (mask : ∀ p ∈ A, 0 < (π p).1 ∧ 0 < (π p).2 ∧ ‖π p‖ < 2)
+    (mask : ∀ p ∈ A, 0 < (π p).1 ∧ 0 < (π p).2)
     (p : P) (i : 0 ≤ (π p).1) (j : 0 ≤ (π p).2) :
     atBody (four g θ X d).heat (four g θ X d).path =ᶠ[𝓝 p] atBody d.heat d.path := by
   have r : p ∉ g.R.label ⁻¹' A := by
     intro u
-    have v := (mask (g.R.label p) u).2.1
+    have v := (mask (g.R.label p) u).2
     rw [g.R.anchor] at v
     change 0 < -(π p).2 at v
     exact (not_lt_of_ge j) (neg_pos.mp v)

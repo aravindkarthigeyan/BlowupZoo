@@ -59,15 +59,6 @@ def Freestanding : Prop :=
 
 open Boussinesq Boussinesq.BoundaryBlowup
 
-/-- A stream function of class `C²` has a continuous velocity `(-∂₂ψ, ∂₁ψ)`. -/
-lemma continuous_velocity {ψ : E → ℝ} (h : ContDiff ℝ 2 ψ) :
-    Continuous (IncompressibleFlow.planarStreamVelocity ψ) := by
-  have d : Continuous (fderiv ℝ ψ) := h.continuous_fderiv (by norm_num)
-  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i => ?_)
-  fin_cases i
-  · exact (d.clm_apply continuous_const).neg
-  · exact d.clm_apply continuous_const
-
 /-- The statement over Mathlib is equivalent to the proposition of the zoo. -/
 theorem freestanding_iff : Freestanding ↔ FiniteTimeBlowup := by
   constructor
@@ -97,7 +88,8 @@ theorem freestanding_iff : Freestanding ↔ FiniteTimeBlowup := by
       refine ⟨?_,?_,(reg t ht).2⟩
       · simp only [hU t ht] at i
         exact (memLp_two_iff_integrable_sq_norm
-          (continuous_velocity (reg t ht).1).aestronglyMeasurable).mpr i
+          (IncompressibleFlow.contDiff_planarStreamVelocity (m := 0) _
+            ((reg t ht).1.of_le (by norm_num))).continuous.aestronglyMeasurable).mpr i
       · refine lt_of_le_of_lt (iSup₂_le (a := ENNReal.ofReal K) fun x hx => ?_)
           ENNReal.ofReal_lt_top
         rw [Real.eNorm_eq_ofReal_abs]

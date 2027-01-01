@@ -33,65 +33,14 @@ a point `y`: the value `f y` at the time `t` clamped to `[0, T]`. -/
 def reading (h : 0 < T) (f : Field Plane T) (t : ℝ) (y : Plane) :=
   f y (clampTime h t)
 
-/-- If `f` is `C^∞` as a map from the plane to `C([0,T], ℝ)`, then `(t, y) ↦ reading h f t y` is
-continuous on `ℝ × ℝ²`. -/
-lemma reading_cont (a : Reg f) : Continuous ↿(reading h f) :=
-  (a.continuous.comp continuous_snd).eval (continuous_projIcc.comp continuous_fst)
-
-/-- The candidate for the spatial derivative of `reading h f` at `(t, y)`: the linear functional on
-the plane whose two coefficients are the partial derivatives `∂₁f` and `∂₂f` read at `(t, y)`. -/
-def rowD (h : 0 < T) (f : Field Plane T) (t : ℝ) (y : Plane) :=
-  carrier (reading h (column ex f) t y,reading h (column ey f) t y)
-
-/-- If `f` is `C^∞` as a map from the plane to `C([0,T], ℝ)`, then `rowD h f` is a continuous
-function of `(t, y)` with values in the linear functionals on the plane. -/
-lemma rowD_cont (a : Reg f) : Continuous ↿(rowD h f) := by
-  have e : Continuous (carrier : Plane → Hom Plane ℝ) := by unfold carrier; fun_prop
-  exact e.comp ((reading_cont (h:=h) (column_smooth a ex)).prodMk
-    (reading_cont (h:=h) (column_smooth a ey)))
-
-/-- If `f` is `C^∞` as a map from the plane to `C([0,T], ℝ)`, then at every space-time point `z =
-(t, y)` the function `reading h f t` has the derivative `rowD h f t y` at `y`. -/
-lemma reading_space (a : Reg f) (z : Temporal.ST) :
-    HasFDerivAt (reading h f z.1) (rowD h f z.1 z.2) z.2 := by
-  let E := timeEval (E:=ℝ) (clampTime h z.1)
-  let D := E.comp (fderiv ℝ f z.2)
-  change HasFDerivAt _ (carrier (D ex,D ey)) _
-  rw [carrier_of]
-  exact E.hasFDerivAt.comp _ (a.differentiable (by simp) z.2).hasFDerivAt
-
-/-- The candidate for the time derivative of a field with time rate `g`: the linear map `τ ↦ τ ·
-reading h g t y` on the real line. -/
-def timeD (h : 0 < T) (g : Field Plane T) (t : ℝ) (y : Plane) :=
-  (ContinuousLinearMap.id ℝ ℝ).smulRight (reading h g t y)
-
-/-- If `g` is `C^∞` as a map from the plane to `C([0,T], ℝ)`, then `timeD h g` is a continuous
-function of `(t, y)`. -/
-lemma timeD_cont (a : Reg g) : Continuous ↿(timeD h g) :=
-  (smulRightL ℝ ℝ ℝ ℝ ℝ (ContinuousLinearMap.id ℝ ℝ)).continuous.comp (reading_cont (h:=h) a)
-
 /-- Let `f` and `g` be `C^∞` as maps from the plane to `C([0,T], ℝ)`, and let `g` be the time
 derivative of `f` in integrated form (`Step`). Then `(t, y) ↦ reading h f t y` is jointly of class
 `C¹` on the open cylinder `(0, T) × ℝ²`. -/
 lemma reading_joint (a : Reg f) (b : Reg g) (q : Step h f g) :
     ContDiffOn ℝ 1 ↿(reading h f) (Temporal.cylinder T) := by
-  have e (u : Temporal.ST) (k : u ∈ Temporal.cylinder T) : HasFDerivAt ↿(reading h f)
-      ((timeD h g u.1 u.2).coprod (rowD h f u.1 u.2)) u := by
-    refine (hasStrictFDerivAt_uncurry_coprod (f:=reading h f) (f₁:=timeD h g)
-      (f₂:=rowD h f) ?_ (Eventually.of_forall (reading_space a))
-      (timeD_cont b).continuousAt (rowD_cont a).continuousAt).hasFDerivAt
-    filter_upwards [(Temporal.cylinder_open _).mem_nhds k] with w r
-    exact (rate_clamped (q w.2) (t:=w.1) r).hasFDerivAt
-  rw [show (1:WithTop ℕ∞) = 0+1 from (zero_add 1).symm,
-    contDiffOn_succ_iff_fderiv_of_isOpen (Temporal.cylinder_open _),contDiffOn_zero]
-  refine ⟨fun u k => (e u k).differentiableAt.differentiableWithinAt,by simp,?_⟩
-  have j : Continuous (fun u : Temporal.ST => (timeD h g u.1 u.2).coprod (rowD h f u.1 u.2)) := by
-    have i := timeD_cont (h:=h) b
-    have l := rowD_cont (h:=h) a
-    change Continuous (fun u => (↿(timeD h g) u).coprod (↿(rowD h f) u))
-    simp only [←comp_fst_add_comp_snd]
-    fun_prop
-  exact j.continuousOn.congr (fun u k => (e u k).fderiv)
+  have r := (Temporal.gain a b q (Temporal.row_zero h a) (Temporal.row_zero h b)).joint
+  rw [zero_add,Nat.cast_one] at r
+  exact r
 
 /-- Assume `s.Windows` and `T < s.expiry`. For `0 < t < T` the limiting scalar `limitSlice s i t`,
 as a function of the label, is the reading at time `t` of the smooth limit `Converge.profile` on
@@ -228,7 +177,7 @@ lemma place_iso (w : s.Windows) (h : z ∈ Temporal.cylinder s.expiry) :
     ∃ L : Temporal.ST ≃L[ℝ] Temporal.ST, HasFDerivAt (place s)
       (L : Hom Temporal.ST Temporal.ST) z := by
   let F := fderiv ℝ (place s) z
-  let A := linIso (unimodular (admitted h) z.2)
+  let A := Atlas.invLin (unimodular (admitted h) z.2)
   have H : HasFDerivAt (place s) F z := ((place_c1 w h).differentiableAt (by simp)).hasFDerivAt
   have e : (fst ℝ ℝ Plane).comp F = fst ℝ ℝ Plane :=
     H.fst.unique (fst ℝ ℝ Plane).hasFDerivAt

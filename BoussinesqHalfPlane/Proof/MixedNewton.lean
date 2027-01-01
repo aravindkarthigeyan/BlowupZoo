@@ -373,74 +373,6 @@ variable {bcut : P → Hom Sol Sol} {ξ : ℝ}
 
 open Gevrey
 
-/-- The algebraic conditions on one Newton correction at a trial `X` with flux defect `U` and
-momentum error `E`. Here `W` is the corrected flux and `Z = F W`, with `F = I + D X`, is the
-increment of the displacement, both with their first two time derivatives. No condition at the final
-time is included. -/
-structure Correction (ι : Hom Plane P) (Γ : Set P) (ht : 0<T) (θ : Field P T)
-    (X U : Body P T) (E : Vec P T) (W Z : Body P T) : Prop where
-  /-- The increment is `Z = F W`, with time derivatives given by the Leibniz rule. -/
-  change : Z = actOn (frames ι X) W
-  /-- The second and third slots of `W` are the first and second time derivatives of the first
-  slot. -/
-  pathW : Motion ht W
-  /-- The second and third slots of `Z` are the first and second time derivatives of the first
-  slot. -/
-  pathZ : Motion ht Z
-  /-- All components of `W` are `Γ`-periodic. -/
-  repeatW : Cyclic Γ W
-  /-- All components of `Z` are `Γ`-periodic. -/
-  repeatZ : Cyclic Γ Z
-  /-- The field `W` vanishes at time `0` for every label. -/
-  init : Vanishes W.1 (start ht)
-  /-- The field `W` has the same divergence along the fibers as the flux defect `U`. -/
-  div : Fiber.div ι W.1 = Fiber.div ι U.1
-  /-- On every fiber, `𝓛 W + E` is orthogonal to the solenoidal fields, where `𝓛` is the linearized
-  momentum operator at the trial `X`. -/
-  mom : Located ι freeᗮ (jacobiForce ι θ X W + E)
-
-/-- The displacement increment `Z` of a `Correction` vanishes at time `0`. -/
-lemma Correction.initial (d : Correction ι Γ ht θ X U E W Z) : Vanishes Z.1 (start ht) := by
-  rw [d.change,actOn_first]
-  exact d.init.times _
-
-/-- For a `Correction` of a trial, with `X` and `W` smooth, the flux `newFlux ι U W Z = (div U) W -
-𝒥(Z)` measures the area defect of the corrected displacement: its divergence is `1 - det (I + D(X +
-Z))`. -/
-lemma Correction.area (d : Correction ι Γ ht θ X U E W Z) (h : Trial ι Γ ht θ X U E)
-    (a : Nice X) (b : Nice W) :
-    Fiber.div ι (newFlux ι U W Z).1 = 1 - Fiber.area ι (X+Z).1 := by
-  change Fiber.div ι (byScalar (Fiber.div ι U.1) W.1 - flux ι Z.1) = 1 - Fiber.area ι (X.1+Z.1)
-  rw [← d.div,d.change,actOn_first]
-  exact repair_area a.a b.a (d.div.trans h.area)
-
-/-- For a `Correction` of a trial, with energy bounds on `X`, `θ` and `Z`, the pulled back force of
-`X + Z` minus `newError ι Z = (D Z)ᵀ Z_tt` is orthogonal to the solenoidal fields on every fiber. -/
-lemma Correction.momentum (d : Correction ι Γ ht θ X U E W Z)
-    (h : Trial ι Γ ht θ X U E) (a : BodyEnergy ι r A X)
-    (b : Energy ι r B θ) (c : BodyEnergy ι r M Z) :
-    Located ι freeᗮ (pull ι θ (X+Z) - newError ι Z) := by
-  unfold pull newError
-  rw [net_add]
-  apply repair_momentum a.a.good (a.net b) c.a h.mom
-  rw [d.change]
-  exact d.mom
-
-/-- One Newton step on the level of trials: if `(W,Z)` is a `Correction` of the trial `X` with
-defects `U`, `E`, then `X + Z` is a trial with flux defect `newFlux ι U W Z` and momentum error
-`newError ι Z`. Smoothness of `U` and `W` and energy bounds on `X`, `θ` and `Z` are assumed. -/
-theorem Correction.update (d : Correction ι Γ ht θ X U E W Z)
-    (h : Trial ι Γ ht θ X U E) (a : BodyEnergy ι r A X)
-    (b : Energy ι r B θ) (c : Nice U) (l : Nice W) (j : BodyEnergy ι r M Z) :
-    Trial ι Γ ht θ (X+Z) (newFlux ι U W Z) (newError ι Z) := by
-  exact ⟨h.path.add d.pathZ,
-    (d.pathW.byJet (h.fluxPath.div c ι)).sub (d.pathZ.flux j.nice ι),
-    h.init.add d.initial,(d.init.byScalar _).sub (d.initial.flux _),
-    h.repeatT,h.repeatX.add d.repeatZ,
-    (d.repeatW.byJet (h.repeatU.div ι)).sub (d.repeatZ.flux ι),
-    d.repeatZ.c.times (d.repeatZ.a.D ι).turn,
-    d.area h a.nice l,d.momentum h a b j⟩
-
 /-- The hypotheses `Setup` for the coefficients of the displacement triple `X` with temperature `θ`:
 `F = I + D X`, `G = D X_t`, `L = D X_tt` and `C = D (X_tt - (0,θ))`. -/
 abbrev PreparedMixed (ι : Hom Plane P) (bcut : P → Hom Sol Sol) (r K B ξ : ℝ)
@@ -470,12 +402,12 @@ def Hop (ι : Hom Plane P) (bcut : P → Hom Sol Sol) (ht : 0<T) (θ : Field P T
 
 /-- Existence of one Newton correction. Let `X` be a trial with defects of energy size `e` at radius
 `r`, let `PreparedMixed` hold, and let the operators `bcut` be `Γ`-periodic. Then there are `W` and
-`Z` satisfying `Correction`, with energy bounds `wCost K · e` and `zCost K · e` at the same radius,
+`Z` satisfying `Repair`, with energy bounds `wCost K · e` and `zCost K · e` at the same radius,
 where `W` is obtained by `TraceStep`. -/
 theorem resolve (h : Trial ι Γ ht θ X U E) (d : PreparedMixed ι bcut r K B ξ θ X)
     (per : ∀ w ∈ Γ, ∀ p, bcut (p+w) = bcut p)
     (k : Errors ι r e U E) :
-    ∃ W Z, Correction ι Γ ht θ X U E W Z ∧
+    ∃ W Z, Repair ι Γ ht θ X U E W Z ∧
       BodyEnergy ι r (wCost K*e) W ∧ BodyEnergy ι r (zCost K*e) Z ∧
       TraceStep ι bcut ht θ X U E W := by
   have orig : Prepared ι r K B θ X := d.ready
@@ -598,108 +530,17 @@ lemma rounds_hop (n : ℕ) :
       ((a.rounds (n+1)).z-(a.rounds n).z) (a.rounds (n+1)).u (a.rounds (n+1)).err :=
   (a.step n (a.rounds n)).choose_spec.2
 
-/-- At the fixed radius `limitRadius r K`, the increment from step `n` to step `n + 1` has energy
-bound `zCost K · e · δⁿ`. -/
-lemma close (n : ℕ) : BodyEnergy ι (limitRadius r K) (zCost K*e*δ^n)
-    ((a.rounds (n+1)).z-(a.rounds n).z) := by
-  have p := limitRadius_pos a.engine.base.rad a.engine.base.one
-  apply ((a.rounds_step n).shrink p (a.engine.at_limit n)).mono
-  rw [mul_assoc]
-  exact mul_le_mul_of_nonneg_left (debt_le a.engine.errors.nn a.engine.speed.le d n)
-    (zero_le_one.trans (zCost_one a.engine.base.one))
-
-/-- The cumulative corrections converge: there is a triple `Z` whose distance from the correction
-after `n` steps has energy bound `2 zCost K · e · δⁿ` at radius `limitRadius r K`, and `Z` itself
-has energy bound `2 zCost K · e`. -/
-theorem completes :
-    ∃ Z, Near ι (limitRadius r K) (fun n : ℕ => 2*(zCost K*e)*δ^n)
-      (fun n => (a.rounds n).z) Z ∧
-      BodyEnergy ι (limitRadius r K) (2*(zCost K*e)) Z := by
-  have p := mul_nonneg (zero_le_one.trans (zCost_one a.engine.base.one)) a.engine.errors.nn
-  obtain ⟨Z,h⟩ := BodyEnergy.rapid (Y:=fun n => (a.rounds n).z) p a.engine.speed.le
-      a.engine.fast a.close
-  have j := h 0
-  rw [a.rounds_zero,sub_zero,pow_zero,mul_one] at j
-  exact ⟨Z,⟨a.engine.speed_zero _,h,_,j⟩,j⟩
-
 /-- Properties of a limit correction `Z` of the iteration `a`: it gives an exact solution, it is
-bounded, and the chosen iterates converge to it at rate `δⁿ`. -/
-structure Output (a : Run ι bcut Γ ht r K M e δ ξ d θ X U E) (Z : Body P T) : Prop where
-  /-- The displacement triple `X + Z` satisfies the exact material equations with temperature
-  `θ`. -/
-  exactPath : Exact ι Γ ht θ (X+Z)
-  /-- The correction `Z` has energy bound `2 zCost K · e` at radius `limitRadius r K`. -/
-  energy : BodyEnergy ι (limitRadius r K) (2*(zCost K*e)) Z
-  /-- For every `n`, the difference between `Z` and the correction after `n` steps has energy bound
-  `2 zCost K · e · δⁿ` at radius `limitRadius r K`. -/
-  tail : ∀ n : ℕ, BodyEnergy ι (limitRadius r K) (2*(zCost K*e)*δ^n) (Z-(a.rounds n).z)
+bounded, and the chosen iterates converge to it at rate `δⁿ`. This is `Dense.Limit` for the states
+`a.rounds` of the mixed problem. -/
+abbrev Output (a : Run ι bcut Γ ht r K M e δ ξ d θ X U E) (Z : Body P T) : Prop :=
+  a.engine.Limit a.rounds Z
 
 /-- Every `Run` has a limit: there is a correction `Z` satisfying `Run.Output`. In particular `X +
 Z` is an exact solution of the material equations. -/
-theorem endpoint : ∃ Z, a.Output Z := by
-  obtain ⟨Z,b,h⟩ := a.completes
-  have s := limitRadius_pos a.engine.base.rad a.engine.base.one
-  have i := limitRadius_le a.engine.base.rad a.engine.base.one
-  obtain ⟨A,u⟩ := a.engine.energy
-  obtain ⟨B,v⟩ := a.engine.heat
-  have q : Near ι (limitRadius r K) (fun n : ℕ => 2*(zCost K*e)*δ^n)
-      (fun n => X+(a.rounds n).z) (X+Z) := by
-    refine ⟨b.decay,?_,_,(u.shrink s i).add h⟩
-    intro n
-    rw [add_sub_add_left_eq_sub]
-    exact b.diff n
-  refine ⟨Z,Trial.limit (fun n => (a.rounds n).trial) q (v.shrink s i)
-    (debt_zero a.engine.errors.nn a.engine.speed.le
-      a.engine.fast d)
-    (fun n => (a.rounds n).errors.shrink s (a.engine.at_limit n)),h,b.diff⟩
+theorem endpoint : ∃ Z, a.Output Z := a.engine.converge a.rounds a.rounds_zero a.rounds_step
 
 end Run
-
-namespace Run.Output
-
-variable {a : Run ι bcut Γ ht r K M e δ ξ d θ X U E} (b : a.Output Z)
-
-include b
-
-/-- The limit correction `Z` is `Γ`-periodic. -/
-lemma cyclic : Cyclic Γ Z := by
-  simpa only [add_sub_cancel_left] using b.exactPath.repeatX.sub a.engine.trial.repeatX
-
-/-- The limit correction `Z` and its two time derivatives have supremum bound `cover r K d · e` at
-radius `exitRadius r K`. -/
-lemma sup : BodySup ι (exitRadius r K) (cover r K d * e) Z := by
-  have p := exitRadius_pos a.engine.base.rad a.engine.base.one
-  have i := (exitRadius_le a.engine.base.rad a.engine.base.one).trans a.engine.rad
-  have l : 2*exitRadius r K ≤ limitRadius r K := by unfold exitRadius;linarith
-  exact (b.energy.mesh a.engine.mesh b.cyclic p i l).mono (le_of_eq (by unfold cover;ring))
-
-/-- The label derivatives along `ι` of the limit correction `Z` and of its two time derivatives have
-supremum bound `stretch r K M d · e` at radius `exitRadius r K / 2`. -/
-lemma der : TensorSup ι (exitRadius r K/2) (stretch r K M d * e) (jetD ι Z) := by
-  have p := exitRadius_pos a.engine.base.rad a.engine.base.one
-  exact (b.sup.jet (half_pos p) (half_lt_self p) a.engine.size).mono
-    (le_of_eq (by unfold stretch;ring))
-
-/-- The difference between `Z` and the correction after `n` steps has supremum bound `cover r K d ·
-e · δⁿ` at radius `exitRadius r K`. -/
-lemma tail_sup (n : ℕ) :
-    BodySup ι (exitRadius r K) (cover r K d * e * δ^n) (Z-(a.rounds n).z) := by
-  have p := exitRadius_pos a.engine.base.rad a.engine.base.one
-  have i := (exitRadius_le a.engine.base.rad a.engine.base.one).trans a.engine.rad
-  have l : 2*exitRadius r K ≤ limitRadius r K := by unfold exitRadius;linarith
-  have c := b.exactPath.repeatX.sub (a.rounds n).trial.repeatX
-  rw [add_sub_add_left_eq_sub] at c
-  exact ((b.tail n).mesh a.engine.mesh c p i l).mono (le_of_eq (by unfold cover;ring))
-
-/-- The label derivatives along `ι` of the difference between `Z` and the correction after `n` steps
-have supremum bound `stretch r K M d · e · δⁿ` at radius `exitRadius r K / 2`. -/
-lemma tail_der (n : ℕ) :
-    TensorSup ι (exitRadius r K/2) (stretch r K M d * e * δ^n) (jetD ι (Z-(a.rounds n).z)) := by
-  have p := exitRadius_pos a.engine.base.rad a.engine.base.one
-  exact ((b.tail_sup n).jet (half_pos p) (half_lt_self p) a.engine.size).mono
-    (le_of_eq (by unfold stretch;ring))
-
-end Run.Output
 
 end
 

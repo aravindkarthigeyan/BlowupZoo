@@ -339,6 +339,8 @@ Boussinesq equations in the upper half-plane, in `BoussinesqHalfPlane/`:
 statement over Mathlib. The solution is the restriction of a reflected whole-plane solution. The
 library uses the constructions of `BoussinesqWholePlane` and has the same options. -/
 @[default_target] lean_lib BoussinesqHalfPlane where
+  roots := #[]
+  globs := #[.submodules `BoussinesqHalfPlane]
   allowNonModules := true
   leanOptions := wholePlaneOptions
 

@@ -223,9 +223,11 @@ lemma FiberContinuous.side (a : Three Flat i) (h : FiberContinuous u) (m : mean 
   ⟨a.a.sub (h.flat m _ b.a),a.b.sub (h.flat m _ b.b),a.c.sub (h.flat m _ b.c)⟩
 
 omit [NormedAddCommGroup P] in
-/-- Multiplying the triple of `c (n · V)` by the time-independent factor `u` in each slot gives the
-Leibniz product of the triple `u c` with the lifted triple `n · V`. This moves the angular factor
-`u` onto the localized amplitude `c`. -/
+/-- For every field `u` on `P × ℝ`, multiplying each slot of the lifted triple of `c (n · V)` by `u`
+gives the Leibniz product of the triple `(u c, u c', u c'')` with the lifted triple `n · V`. No
+condition is imposed on `u`. If `u` does not depend on time and `c'`, `c''` are the time derivatives
+of `c`, then `(u c, u c', u c'')` is the triple of time derivatives of `u c`. This moves the angular
+factor `u` onto the localized amplitude `c`. -/
 lemma masked_offset (u : Field (P × ℝ) T) (c : Jet P T) (n : Plane) (V : Body P T) :
     mark u (upJ (offset c (face n) V)) =
       jetMul (mark u (upJ c)) (upJ (jdot (face n) V)) := by

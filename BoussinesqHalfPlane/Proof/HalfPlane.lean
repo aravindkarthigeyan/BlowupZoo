@@ -86,7 +86,7 @@ lemma potential (w : s.Windows) (h : t ∈ Ico 0 s.expiry) : ∃ ψ, Pot s t ψ 
   intro x
   change Stream.D ex (u s t) x + Stream.D ey (v s t) x = 0
   rw [(scalar_derivatives h x _).1,(scalar_derivatives h x _).2,(velocity_deriv h x).fderiv]
-  simp only [lin,ContinuousLinearMap.prod_apply,carrier_x,carrier_y]
+  simp only [linear_rows,ContinuousLinearMap.prod_apply,carrier_x,carrier_y]
   exact incompressible h _
 
 variable {ψ : VectorForm.E → ℝ}
@@ -103,7 +103,7 @@ lemma poisson (w : s.Windows) (h : t ∈ Ico 0 s.expiry) (a : Pot s t ψ) (x : V
 /-- Under `s.Windows`, for `0 ≤ t < s.expiry` the velocity `(-∂₂ψ, ∂₁ψ)` of a normalised stream
 function `ψ` at time `t` is square integrable over the upper half-plane. -/
 lemma energy (w : s.Windows) (h : t ∈ Ico 0 s.expiry) (a : Pot s t ψ) :
-    MemLp (Stream.flow ψ) 2 (volume.restrict upperHalfPlane) := by
+    MemLp (IncompressibleFlow.planarStreamVelocity ψ) 2 (volume.restrict upperHalfPlane) := by
   have b := (smoothFields w h).1
   have m := finite_energy h
   have i : MemLp (u s t) 2 volume := m.mono b.fst.continuous.aestronglyMeasurable

@@ -317,6 +317,36 @@ lemma undoShift (t : (P × ℝ) × ℝ) (i : t.1.1 = ι core) (f : Field P T) :
   funext q
   simp [offset,up,i,add_assoc]
 
+/-- The first packet, moved to the core `(1, 1)`, satisfies the hypotheses of the joint insertion.
+Let `σ` be a `Flight` supported over `S` for the background `(θ, X)` translated by `ι (1, 1)`, with
+constants satisfying `Fit` and with the first time derivative of its flux defect `σ.defect ι δ` zero
+at time `0`. Then `moved ι Γ n δ θ X σ` is `Raw.Ready` at radius `r/2`, with coefficient constant
+`K` and defect size `load r R L δ`, for the background `(θ, X)` lifted to the two new angles, over
+the cylinder above `S` translated by the label of the core. -/
+lemma readyOn (a : σ.Flight ι Γ ht (offset (ι core) θ) (on3 (slide (ι core)) X) n S ρ r L R K d)
+    (q : Fit r L R K d δ M ε) (slope : Vanishes (σ.defect ι δ).2.1 (start ht)) :
+    Raw.Ready (Mirror.pairDeck ι n δ) (nextPeriods (nextPeriods Γ)) ht (r/2) K (load r R L δ)
+      (up (up θ)) (upB (upB X)) {p | p + -(Mirror.pairDeck ι n δ core) ∈ tube (tube S)}
+      (moved ι Γ n δ θ X σ) := by
+  let m := Mirror.map .R n
+  let u := leftDrop ι Γ n m δ
+  let t := Mirror.pairDeck ι n δ core
+  let θ' := offset (ι core) θ
+  let X' := on3 (slide (ι core)) X
+  have l : AgreesOff (tube (tube S)) (up (up θ')) (σ.temp θ' δ ∘ u.f)
+      (upB (upB X')) (u.body (σ.path X' δ)) :=
+    pullOff u (supported a δ) (fun p i h => i ⟨h,mem_univ _⟩)
+  have z : Raw.Ready (Mirror.pairDeck ι n δ) (nextPeriods (nextPeriods Γ))
+      ht (r/2) K (load r R L δ) (up (up θ')) (upB (upB X')) (tube (tube S))
+      (firstPacket ι Γ n δ θ' X' σ) :=
+    ⟨projectDense u (a.dense q),l,(a.packet.stable a.steady δ).up,u.vanishes slope⟩
+  have ready := z.shifted (-t)
+  have y (f : Field P T) := undoShift (ι:=ι) t rfl f
+  have bdy : on3 (slide (-t)) (upB (upB X')) = upB (upB X) :=
+    Prod.ext (Prod.ext (y _) (y _)) (Prod.ext (Prod.ext (y _) (y _)) (Prod.ext (y _) (y _)))
+  rw [bdy,show offset (-t) (up (up θ')) = up (up θ) from y θ] at ready
+  exact ready
+
 /-- Insertion of one packet and its three reflected images at the core `(1, 1)`, for a cutoff set
 `S` with `NearCore π S`. The hypotheses are as follows. The background `(θ, X)` is an exact solution
 on `[0,T]` with time-independent temperature, finite energy bounds at radius `r`, invariance under
@@ -341,22 +371,7 @@ theorem insertAtOn (a : σ.Flight ι Γ ht (offset (ι core) θ) (on3 (slide (ι
     ∃ Z, Result (g.extend n δ) b (r/2) (2*(2*K)) M (fourCost (load r R L δ)) ε (d+2) ht
       (four (g.extend n δ) (up (up θ)) (upB (upB X)) (moved ι Γ n δ θ X σ)) Z := by
   let m := Mirror.map .R n
-  let u := leftDrop ι Γ n m δ
-  let t := Mirror.pairDeck ι n δ core
-  let θ' := offset (ι core) θ
-  let X' := on3 (slide (ι core)) X
-  have l : AgreesOff (tube (tube S)) (up (up θ')) (σ.temp θ' δ ∘ u.f)
-      (upB (upB X')) (u.body (σ.path X' δ)) :=
-    pullOff u (supported a δ) (fun p i h => i ⟨h,mem_univ _⟩)
-  have z : Raw.Ready (Mirror.pairDeck ι n δ) (nextPeriods (nextPeriods Γ))
-      ht (r/2) K (load r R L δ) (up (up θ')) (upB (upB X')) (tube (tube S))
-      (firstPacket ι Γ n δ θ' X' σ) :=
-    ⟨projectDense u (a.dense q),l,(a.packet.stable a.steady δ).up,u.vanishes slope⟩
-  have ready := z.shifted (-t)
-  have y (f : Field P T) := undoShift (ι:=ι) t rfl f
-  have bdy : on3 (slide (-t)) (upB (upB X')) = upB (upB X) :=
-    Prod.ext (Prod.ext (y _) (y _)) (Prod.ext (Prod.ext (y _) (y _)) (Prod.ext (y _) (y _)))
-  rw [bdy,show offset (-t) (up (up θ')) = up (up θ) from y θ] at ready
+  have ready := readyOn a q slope
   have f := en.choose_spec
   have f' := heat.choose_spec
   have ee := f.shrink (half_pos a.pos) (half_le_self a.pos.le)

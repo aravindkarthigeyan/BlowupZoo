@@ -192,10 +192,9 @@ theorem smoothLabel (w : s.Windows) (h : t ∈ Ico 0 s.expiry) : ContDiff ℝ �
   obtain ⟨p,rfl⟩ := (chart_bijective h).2 x
   have a : ContDiffAt ℝ ∞ (chart s t) p :=
     (contDiff_id.add ((smoothSlice w .dx h).prodMk (smoothSlice w .dy h))).contDiffAt
-  have d : HasFDerivAt (chart s t) (linIso (unimodular h p) : Hom Plane Plane) p :=
+  have d : HasFDerivAt (chart s t) (Atlas.invLin (unimodular h p) : Hom Plane Plane) p :=
     chart_deriv (limit_deriv .dx h p) (limit_deriv .dy h p)
-  exact (a.to_localInverse d (by simp)).congr_of_eventuallyEq
-    ((a.hasStrictFDerivAt d (by simp)).localInverse_unique (Eventually.of_forall (label_chart h)))
+  exact Atlas.smooth_inverse a d (Eventually.of_forall (label_chart h))
 
 /-- Under `s.Windows`, for each `0 ≤ t < s.expiry` the Eulerian velocity `velocity s t`, the
 clockwise vorticity `omega s t` and the temperature `theta s t` are `C^∞` functions on the plane.

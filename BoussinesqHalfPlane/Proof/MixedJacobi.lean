@@ -223,14 +223,9 @@ def line (ht : 0 < T) : V →L[ℝ] Path T V :=
       rw [norm_smul,Real.norm_of_nonneg t.property.1]
       exact mul_le_mul_of_nonneg_right t.property.2 (norm_nonneg _)))
 
-/-- The bounded linear map sending a vector `u` to the constant path `t ↦ u` on `[0,T]`. -/
-def constPath (T : ℝ) : V →L[ℝ] Path T V :=
-  (show V →ₗ[ℝ] Path T V from
-    { toFun := fun u => ContinuousMap.const _ u
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }).mkContinuous 1 (fun u => by
-        rw [one_mul]
-        exact (ContinuousMap.norm_le _ (norm_nonneg u)).mpr (fun _ => le_rfl))
+/-- The bounded linear map sending a vector `u` to the constant path `t ↦ u` on `[0,T]`. It is
+Mathlib's `ContinuousLinearMap.const` for the space of paths. -/
+abbrev constPath (T : ℝ) : V →L[ℝ] Path T V := ContinuousLinearMap.const ℝ ↥(Icc (0:ℝ) T)
 
 /-- For two coefficient blocks `A`, `B`, each in the order `(F, G, H, C)`, the bounded linear map
 sending `u` to the path `t ↦ A_F* (B_H (t u) + 2 B_G u) - A_C* (B_F (t u))`. For `A = B` equal to

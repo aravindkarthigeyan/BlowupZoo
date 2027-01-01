@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: aravindkarthigeyan
 -/
 import BoussinesqHalfPlane.Proof.Increments
+import PDE.Analysis.Scalar.ElementaryBounds
 
 /-!
 # Comparing the wave at two labels
@@ -202,17 +203,6 @@ noncomputable section
 
 open Endpoint Transverse.Positive Set
 
-/-- Difference of two products of real numbers: if `|u-x| ≤ a`, `|v| ≤ b`, `|x| ≤ c` and `|v-y| ≤
-d`, then `|u v - x y| ≤ a b + c d`. -/
-private lemma mulGap {u v x y a b c d : ℝ} (hu : |u-x| ≤ a) (hv : |v| ≤ b)
-    (hx : |x| ≤ c) (hy : |v-y| ≤ d) :
-    |u*v-x*y| ≤ a*b+c*d := by
-  rw [show u*v-x*y = (u-x)*v+x*(v-y) by ring]
-  apply (abs_add_le _ _).trans
-  rw [abs_mul,abs_mul]
-  exact add_le_add (mul_le_mul hu hv (abs_nonneg _) ((abs_nonneg _).trans hu))
-    (mul_le_mul hx hy (abs_nonneg _) ((abs_nonneg _).trans hx))
-
 /-- For `e > 0` and `x > 0`: if `|u-v| ≤ a x` and `e x ≤ b`, then `|e u - e v| ≤ a b`. -/
 private lemma scaledGap {u v x a b e : ℝ} (he : 0 < e) (ha : |u-v| ≤ a*x)
     (hx : 0 < x) (hb : e*x ≤ b) : |e*u-e*v| ≤ a*b := by
@@ -269,15 +259,16 @@ lemma BeamGap.torque (h : BeamGap beam J n p q A D)
   have z := beam.amp_pos q t
   have k' := eval k
   rw [beam.gauge_eq,abs_of_pos (mul_pos u z)] at k'
-  have m := mulGap (y:=beam.vertical q t)
-    (scaledGap u (amp_difference beam h.source h.coeff s t) z k')
-    (eval h.vertical) (show |e * beam.amp q t| ≤ K by rwa [abs_of_pos (mul_pos u z)]) (eval h.dy)
+  have m := PDE.Analysis.abs_mul_sub_mul_le_of_le (d:=beam.vertical q t)
+    (scaledGap u (amp_difference beam h.source h.coeff s t) z k') (eval h.dy)
+    (show |e * beam.amp q t| ≤ K by rwa [abs_of_pos (mul_pos u z)]) (eval h.vertical)
   have a := scaledGap u (hit_difference beam h.horizontal h.coeff h.dx s 1 t) z k'
   have i : |e*encode beam.baseHit q 1 t| ≤ Transverse.price T (constant l)*(l*A)*K := by
     simpa only [mul_zero,sub_zero] using scaledGap (u:=encode beam.baseHit q 1 t) (v:=0)
       (a:=Transverse.price T (constant l)*(l*A))
       u (by simpa only [sub_zero] using hit_bound beam h.horizontal 1 t) z k'
-  have b := mulGap (y:=Beam.spin J n q t) a (eval h.spin) i (eval h.turn)
+  have b := PDE.Analysis.abs_mul_sub_mul_le_of_le (d:=Beam.spin J n q t) a (eval h.turn) i
+    (eval h.spin)
   change |e*beam.amp p t * beam.vertical p t - 2*(e*encode beam.baseHit p 1 t * Beam.spin J n p t)
     - (e*beam.amp q t*beam.vertical q t - 2*(e*encode beam.baseHit q 1 t * Beam.spin J n q t))| ≤ _
   unfold torqueError

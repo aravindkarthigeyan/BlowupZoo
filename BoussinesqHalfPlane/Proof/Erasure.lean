@@ -181,61 +181,12 @@ there is a largest one. -/
 lemma maximumZone (F : ℕ → Prop) (m : ℕ) (h : F 0) :
     ∃ k, k ≤ m ∧ F k ∧ ∀ j ≤ m, F j → j ≤ k := by
   classical
-  let s := (Finset.range (m+1)).filter F
-  have a : s.Nonempty := ⟨0,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),h⟩⟩
-  obtain ⟨u,v⟩ := Finset.mem_filter.mp (s.max'_mem a)
-  exact ⟨s.max' a,Nat.le_of_lt_succ (Finset.mem_range.mp u),v,fun j b c =>
-    s.le_max' j (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),c⟩)⟩
+  exact ⟨Nat.findGreatest F m,Nat.findGreatest_le m,Nat.findGreatest_spec (Nat.zero_le m) h,
+    fun _ b c => Nat.le_findGreatest b c⟩
 
 end
 
 end BoussinesqWholePlane.Fiber.CompactRepair.Paired
-
-namespace BoussinesqWholePlane.Fiber
-
-noncomputable section
-
-open MeasureTheory Set Metric Filter Topology ContinuousLinearMap
-
-open scoped ContDiff RealInnerProductSpace
-
-namespace Bump
-
-variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
-  {T h L A B r : ℝ} {ht : 0<T} {Γ : Set P}
-
-/-- The explicit wave profile `ψ = prim (pulse h)`, the mean-zero primitive in the new angle of the
-normalized periodic bump of width `h`. Assume `0 ∈ Γ`, `0 < h ≤ 1/4`, `4h ≤ L ≤ 1`, `8 · cost ≤ B`
-and `0 < r ≤ h/16`. Then `ψ` with its primitive `prim ψ` is a `Profile` of radius `r` and size `B`,
-its slope `∂_z ψ` takes values in `[-L, 1]`, and the slope equals `1` at the origin at every time.
-The profile depends only on `h`, `P` and `T`, so it is known explicitly in later comparisons. -/
-lemma fixedProfile (ht : 0<T) (i : (0:P)∈Γ) (a : 0<h) (b : h≤1/4) (v : 4*h≤L)
-    (u : L≤1) (n : 8*cost≤B) (j : 0<r) (y : r ≤ h/16) :
-    let ψ := prim (pulse (P:=P) (T:=T) h)
-    Profile Γ ht r B ψ (prim ψ) ∧
-      (∀ p t, Slope (dz ψ p t) L) ∧ (∀ t, dz ψ 0 t = 1) := by
-  dsimp only
-  have c := (pulse_bound (P:=P) (T:=T) a b).shrink j y
-  have d : Repeats (nextPeriods Γ) (pulse (T:=T) h) := ringlet_repeat.scale _
-  have e := dz_prim c (d.vertical i)
-  have k := step_prim (pulse_fixed ht) c.smooth.continuous
-  refine ⟨⟨c.prim.mono (by linarith [price.nn]),
-    ?_,c.prim.prim.mono (by linarith),dz_inverse c.prim (d.prim.vertical i) (mean_prim c),
-    k,step_prim k c.prim.smooth.continuous,d.prim,d.prim.prim⟩,?_,?_⟩
-  · rw [e]
-    exact c.osc.mono (by linarith [price.nn])
-  · intro p t
-    rw [e,osc_pulse a b]
-    exact range_slope a b v u _
-  intro t
-  rw [e,osc_pulse a b,Prod.snd_zero,wrap_zero,← mul_sub,gain,inv_mul_cancel₀
-    (show 1-average h ≠ 0 by linarith [denom a b])]
-
-end Bump
-
-end
-
-end BoussinesqWholePlane.Fiber
 
 namespace BoussinesqWholePlane.Fiber
 

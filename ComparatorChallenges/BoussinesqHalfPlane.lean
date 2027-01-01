@@ -12,7 +12,11 @@ This file states over Mathlib alone the theorem `BoussinesqHalfPlane.unforced_bl
 `BoussinesqHalfPlane/Solution.lean`. The statement is equivalent to
 `Boussinesq.BoundaryBlowup.FiniteTimeBlowup`, the proposition of
 `BoussinesqBlowup/Boundary/Interfaces/Statements.lean`
-(`BoussinesqHalfPlane.freestanding_iff`).
+(`BoussinesqHalfPlane.freestanding_iff`). That proposition is an existence-only form, with compactly
+supported data, of Theorem 1 (p. 2) of J. Chen and T. Y. Hou, *Stable nearly self-similar blowup of
+the 2D Boussinesq and 3D Euler equations with smooth data I: Analysis*, arXiv:2210.07191v4, for the
+system (2.3) (p. 5) with the symmetry (Sym) (p. 6). The zoo's statements follow the authors' version
+of 9 December 2026.
 
 The first coordinate has index `0`, the second index `1`, and the half-plane is `x 1 > 0`. The
 vorticity is clockwise, `Ω = ∂₂U₁ - ∂₁U₂`. The velocity `U = (-∂₂Ψ, ∂₁Ψ)` is determined by the

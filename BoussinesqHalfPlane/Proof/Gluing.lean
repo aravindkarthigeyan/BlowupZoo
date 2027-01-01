@@ -19,6 +19,27 @@ phase. It pulls trials and all their bounds back to the larger label space (`Dro
 `Contribution.dense` gives the hypotheses of the Newton iteration under a `Budget`.
 -/
 
+namespace BoussinesqWholePlane.Fiber.CompactRepair.Paired
+
+noncomputable section
+
+open Endpoint
+
+variable {P : Type} {T : ℝ}
+
+/-- The value of a vector field at the label `p`: the pair of its two components at `p`, each a
+continuous function of time. -/
+def atVector (x : Vec P T) (p : P) : Duo (Line T) := (x.1 p,x.2 p)
+
+/-- The value of a `2 × 2` matrix field at the label `p`: its four entries at `p`, each a continuous
+function of time. -/
+def atMatrix (F : Mat P T) (p : P) : Quad (Line T) :=
+  (atVector F.1 p,atVector F.2 p)
+
+end
+
+end BoussinesqWholePlane.Fiber.CompactRepair.Paired
+
 namespace BoussinesqWholePlane.Fiber.CompactRepair.Paired.Trials
 
 noncomputable section
@@ -31,25 +52,17 @@ variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
   {T : ℝ} {ht : 0<T} {ι : Hom Plane P} {Γ A B : Set P}
   {X Y Z U V : Body P T} {E H : Vec P T} {θ η τ : Field P T}
 
-/-- The value of a vector field at the label `p`: the pair of its two components at `p`, each a
-continuous function of time. -/
-def val (x : Vec P T) (p : P) : Duo (Line T) := (x.1 p,x.2 p)
-
-/-- The value of a `2 × 2` matrix field at the label `p`: its four entries at `p`, each a continuous
-function of time. -/
-def read (F : Mat P T) (p : P) := (val F.1 p,val F.2 p)
-
 /-- The pair `(θ, X)` agrees with the old pair `(τ, Z)` off the set `A` as far as the two defect
 equations require. At every label `p` outside `A` the displacements coincide in a neighbourhood of
 `p`, and the accelerations and the temperatures coincide at `p`. -/
 def Local (A : Set P) (τ θ : Field P T) (Z X : Body P T) :=
-  ∀ p ∉ A, (∀ᶠ q in 𝓝 p, val X.1 q = val Z.1 q) ∧
-    val X.2.2 p = val Z.2.2 p ∧ θ p = τ p
+  ∀ p ∉ A, (∀ᶠ q in 𝓝 p, atVector X.1 q = atVector Z.1 q) ∧
+    atVector X.2.2 p = atVector Z.2.2 p ∧ θ p = τ p
 
 /-- The local data at the label `p` that enter the nonlinear terms: the deformation matrix `1 + D X`
 and the net force `X_tt - (0, θ)`, both as functions of time. -/
 def state (ι : Hom Plane P) (θ : Field P T) (X : Body P T) (p : P) :=
-  (read (frame ι X.1) p, val (net θ X) p)
+  (atMatrix (frame ι X.1) p, atVector (net θ X) p)
 
 /-- If `(θ, X)` agrees with `(τ, Z)` off `A` in the sense of `Local`, then the deformation matrices
 and the net forces of the two pairs coincide at every label outside `A`. -/
@@ -59,10 +72,10 @@ lemma Local.eq (h : Local A τ θ Z X) (ι : Hom Plane P) {p : P} (hp : p ∉ A)
   have u : X.1.1 =ᶠ[𝓝 p] Z.1.1 := e.mono fun _ w => congrArg Prod.fst w
   have v : X.1.2 =ᶠ[𝓝 p] Z.1.2 := e.mono fun _ w => congrArg Prod.snd w
   refine Prod.ext ?_ ?_
-  · change read (frame ι X.1) p = read (frame ι Z.1) p
-    simp only [read,frame,D,grad,dx,dy,val,Prod.fst_add,Prod.snd_add,Pi.add_apply,column,
+  · change atMatrix (frame ι X.1) p = atMatrix (frame ι Z.1) p
+    simp only [atMatrix,frame,D,grad,dx,dy,atVector,Prod.fst_add,Prod.snd_add,Pi.add_apply,column,
       u.fderiv_eq (𝕜:=ℝ),v.fderiv_eq (𝕜:=ℝ)]
-  · change val X.2.2 p - (0,θ p) = val Z.2.2 p - (0,τ p)
+  · change atVector X.2.2 p - (0,θ p) = atVector Z.2.2 p - (0,τ p)
     rw [a,b]
 
 /-- For smooth displacements, the deformation matrix and the net force of the combined pair `(θ + η
@@ -333,18 +346,31 @@ def leftDrop : Drop (tower (tower ι n δ) m δ) (nextPeriods (nextPeriods Γ))
   plane _ := rfl
   period _ i := i.1
 
+namespace Layer
+
+/-- The linear map `((p, x), y) ↦ (p, y)`, which drops the first of two new angles and keeps the
+second. -/
+def keepRight (P : Type) [NormedAddCommGroup P] [NormedSpace ℝ P] :
+    Hom ((P × ℝ) × ℝ) (P × ℝ) :=
+  ((fst ℝ P ℝ).comp (fst ℝ (P × ℝ) ℝ)).prod (snd ℝ (P × ℝ) ℝ)
+
+/-- The map `((p, x), y) ↦ (p, y)` has operator norm at most one. -/
+lemma norm_keepRight : ‖keepRight P‖ ≤ 1 := by
+  apply opNorm_le_bound _ zero_le_one
+  intro p
+  change ‖(p.1.1,p.2)‖ ≤ _
+  simp only [one_mul, Prod.norm_def]
+  exact max_le_max (le_max_left _ _) le_rfl
+
+end Layer
+
 /-- The map `((p, a), b) ↦ (p, b)` that forgets the first of two added phases. It leads from the
 label space with the phases of `n` and `m` to the one with the phase of `m` only, both with the same
 wavelength parameter `δ`. -/
 def rightDrop : Drop (tower (tower ι n δ) m δ) (nextPeriods (nextPeriods Γ))
     (tower ι m δ) (nextPeriods Γ) where
-  f := ((fst ℝ P ℝ).comp (fst ℝ (P × ℝ) ℝ)).prod (snd ℝ (P × ℝ) ℝ)
-  norm := by
-    apply opNorm_le_bound _ zero_le_one
-    intro x
-    rw [one_mul]
-    change max ‖x.1.1‖ ‖x.2‖ ≤ max (max ‖x.1.1‖ ‖x.1.2‖) ‖x.2‖
-    exact max_le_max (le_max_left _ _) le_rfl
+  f := Layer.keepRight P
+  norm := Layer.norm_keepRight
   plane _ := rfl
   period _ i := ⟨i.1.1,i.2⟩
 
@@ -428,15 +454,6 @@ lemma glueMult {f g h : Field P T} (a : Mult ι r A g) (b : Mult ι r B h)
     exact ((v p i-v p t).norm_coe_le_norm z).trans
       (le_add_of_nonneg_left (norm_nonneg _))
   exact ⟨d,fun p => ⟨_,w p⟩,fun _ _ _ => rfl⟩
-
-/-- The value of a vector field at the label `p`: the pair of its two components at `p`, each a
-continuous function of time. -/
-def atVector (x : Vec P T) (p : P) : Duo (Line T) := (x.1 p,x.2 p)
-
-/-- The value of a `2 × 2` matrix field at the label `p`: its four entries at `p`, each a continuous
-function of time. -/
-def atMatrix (F : Mat P T) (p : P) : Quad (Line T) :=
-  (atVector F.1 p,atVector F.2 p)
 
 /-- The values at the label `p` of the temperature `θ` and of the displacement, velocity and
 acceleration in the triple `X`, all as functions of time. Equality of these data near a label is the

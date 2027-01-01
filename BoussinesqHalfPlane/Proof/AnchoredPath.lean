@@ -371,13 +371,13 @@ lemma AnchoredPath.scale (d : AnchoredPath ι π ht V) (r : ℝ) : AnchoredPath 
   ⟨d.motion.scale _,d.left.scale _,d.right.scale _,d.one.smul _,d.two.smul _,d.three.smul _⟩
 
 /-- Rotated gradients are admissible test fields under a support condition. Let the scalar triple
-`a` satisfy `Ends ht true a`, so that its first slot vanishes at both end times, and let its slots
-be smooth with some energy bounds. Let `π` be an anchor for `ι`, and let the second slot, the
+`a` satisfy `Ends ht true a`, so that its first slot vanishes at both end times, and let each of
+its slots have some energy bound. Let `π` be an anchor for `ι`, and let the second slot, the
 velocity, vanish outside a closed set `S` on which `‖π p‖ < 2`. Then `coil ι a`, the triple of
 rotated gradients along `ι` of the slots of `a`, satisfies `AnchoredPath`. The support condition
 makes the cutoff annihilate the initial velocity, so that both sides of the mixed end condition are
 zero. -/
-lemma AnchoredPath.coil (e : Ends ht true a) (b : Three Reg a)
+lemma AnchoredPath.coil (e : Ends ht true a)
     (k : Three (fun f => ∃ r A, Energy ι r A f) a)
     (anchor : CompactRepair.Anchor ι Γ π)
     (closed : IsClosed S) (small : Inside S a.2.1) (mask : ∀ p ∈ S, ‖π p‖ < 2) :
@@ -386,6 +386,7 @@ lemma AnchoredPath.coil (e : Ends ht true a) (b : Three Reg a)
   obtain ⟨_,_,p⟩ := k.a
   obtain ⟨_,_,q⟩ := k.b
   obtain ⟨_,_,r⟩ := k.c
+  have b : Three Reg a := ⟨p.smooth,q.smooth,r.smooth⟩
   have motion := e.run.coil b ι
   have init := e.init.stream b.a ι
   refine ⟨motion,init,?_,p.stream,q.stream,r.stream⟩

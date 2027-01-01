@@ -154,7 +154,7 @@ variable {P : Type} {T : ℝ}
 displacement with its two time derivatives, the temperature, the flux primitive with its two time
 derivatives, and the pressure primitive. No derivative in p is included. -/
 def view (p : P × ℝ) (σ : Signal P T) :=
-  (on3 (Balance.atVec p) σ.y,σ.heat p,on3 (fun f => f p) σ.flow,σ.press p)
+  (on3 (fun x => atVector x p) σ.y,σ.heat p,on3 (fun f => f p) σ.flow,σ.press p)
 
 end
 
@@ -179,9 +179,6 @@ def mat (F : Quad A) : Quad A :=
 /-- The action of the image `(d,b)` on a vector: the first component is multiplied by (-1)^b, and
 the second changes sign exactly when d ≠ b. -/
 def vec (x : Duo A) : Duo A := (revSign b x.1,revSign (d ^^ b) x.2)
-
-/-- The carrier direction n if d is false, and its reflection Rn = (n₁,-n₂) if d is true. -/
-def ray (n : Plane) := if d then Mirror.map .R n else n
 
 variable {P : Type} {T : ℝ} (J : Tensor P T) (F C : Mat P T) (n : Plane)
     (h : Field P T) (c : Jet P T) (Y : Body P T)
@@ -409,7 +406,7 @@ lemma view_chord {J : Tensor P T} {C : Mat P T} {n : Plane}
   simp only [on3,Prod.mk.injEq] at i
   simp only [view,Tone.emit,chord,normal,traction,turn,times,face,jetBy,jetMul,rows,
     parallel,acrossRow,Tone.extra,Tone.crossing,net,forcing,pair,veil,mark,halfSq,
-    Balance.atVec,byScalar,upB,upJ,upV,up,on3,on2,
+    atVector,byScalar,upB,upJ,upV,up,on3,on2,
     Prod.fst_sub,Prod.snd_sub,Pi.add_apply,Pi.mul_apply,Pi.sub_apply,Pi.smul_apply,
     i.1,i.2.1,i.2.2,j,e,f]
 
@@ -424,7 +421,7 @@ lemma view_zero {J : Tensor P T} {C : Mat P T} {n : Plane}
   have b' : c.2.2 p.1 = 0 := congrArg (fun t => t.2.2) i
   simp [view,Tone.emit,chord,normal,traction,turn,times,face,jetBy,jetMul,rows,
     parallel,acrossRow,Tone.extra,Tone.crossing,net,forcing,pair,veil,mark,halfSq,
-    Balance.atVec,byScalar,upB,upJ,upV,up,on3,on2,l,k,b',j,Prod.ext_iff]
+    atVector,byScalar,upB,upJ,upV,up,on3,on2,l,k,b',j,Prod.ext_iff]
 
 end Reflection
 

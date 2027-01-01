@@ -32,6 +32,15 @@ sources:
       hexagon:2611.00792v1, equation (B) and Theorem 1.1, pp. 1–2, on the torus. The source of
       the mechanism of successive shears. Its theorem is not used and not formalized here.
     author_endorsement: n/a
+  - title: "Stable nearly self-similar blowup of the 2D Boussinesq and 3D Euler equations with smooth data I: Analysis"
+    authors: ["Jiajie Chen", "Thomas Y. Hou"]
+    type: article
+    relationship: other
+    note: >-
+      arXiv:2210.07191v4, Theorem 1, p. 2, for the system (2.3), p. 5, with the symmetry (Sym), p. 6.
+      The zoo's statements follow the authors' version of 9 December 2026. The statement is an existence-only form of it, for compactly supported data as at the end of
+      Theorem 3, p. 6. The proof is different and does not use it.
+    author_endorsement: n/a
 
 related_formalizations: []
 
@@ -62,16 +71,19 @@ automation:
 
 fidelity:
   divergences: >-
-    The statement is equivalent to Boussinesq.BoundaryBlowup.FiniteTimeBlowup. It asserts
-    existence for one datum. It has no uniqueness, stability, profile, place or rate of the
+    The statement is equivalent to Boussinesq.BoundaryBlowup.FiniteTimeBlowup. That proposition is
+    an existence-only form, with compactly supported data, of Theorem 1 of Chen and Hou, Part I. It
+    asserts existence for one datum. It has no uniqueness, stability, profile, place or rate of the
     blowup. The solution constructed has zero vorticity on the wall, which the statement does
     not say.
 
 review:
   status: unreviewed
   notes: >-
-    No human mathematician has reviewed the argument. AI models reviewed the statement, the
-    structure of the construction and the README; that is not peer review.
+    No human mathematician has reviewed the argument. AI models read the statement, the
+    structure of the construction, the docstrings and the README. They did not read every proof line
+    by line, and their search for results that the zoo already has was not exhaustive. That is not
+    peer review.
 
 alignment:
   namespace: "BoussinesqHalfPlane"

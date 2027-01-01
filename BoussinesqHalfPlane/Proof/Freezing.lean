@@ -127,27 +127,6 @@ theorem shiftBound (b : ModeBound S ρ r B M a U) (L : Hom P P)
   rw [shiftAnswer b L h y]
   exact b.solve (he.sub (productFast hd w))
 
-namespace Layer
-
-/-! Linear maps of the label space `(P × ℝ) × ℝ` with two new angles. The projections
-`leftProjection` and `rightProjection` are defined in `Branches`. -/
-
-/-- The linear map `((p, x), y) ↦ (p, y)`, which drops the first of two new angles and keeps the
-second. -/
-def keepRight (P : Type) [NormedAddCommGroup P] [NormedSpace ℝ P] :
-    Hom ((P × ℝ) × ℝ) (P × ℝ) :=
-  ((fst ℝ P ℝ).comp (fst ℝ (P × ℝ) ℝ)).prod (snd ℝ (P × ℝ) ℝ)
-
-/-- The map `((p, x), y) ↦ (p, y)` has operator norm at most one. -/
-lemma norm_keepRight : ‖keepRight P‖ ≤ 1 := by
-  apply opNorm_le_bound _ zero_le_one
-  intro p
-  change ‖(p.1.1,p.2)‖ ≤ _
-  simp only [one_mul, Prod.norm_def]
-  exact max_le_max (le_max_left _ _) le_rfl
-
-end Layer
-
 end
 
 end BoussinesqWholePlane.Fiber.CompactRepair.Paired

@@ -114,7 +114,7 @@ lemma packet (q : Ends ht true i) (k : δ ≠ 0) (h : μ*d = δ)
       (byScalar f (face n)) (grad (slow ι d) (prim f)) := by
   have r := primitive_ends q ⟨l.a.flat.cont,l.b.flat.cont,l.c.flat.cont⟩
   have j : AnchoredPath (tower ι n δ) (liftAnchor π) ht (coil (tower ι n δ) (primJ i)) :=
-    AnchoredPath.coil r ⟨l.a.reg,l.b.reg,l.c.reg⟩ ⟨l.a.energy,l.b.energy,l.c.energy⟩
+    AnchoredPath.coil r ⟨l.a.energy,l.b.energy,l.c.energy⟩
       (anchor.more n δ) (tube_closed closed) small (fun p hp => mask _ hp.1)
   exact ⟨j.scale _,Prod.ext (l.a.recover k h n) (Prod.ext (l.b.recover k h n)
     (l.c.recover k h n)),w.grad k h⟩

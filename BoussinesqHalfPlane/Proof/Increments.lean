@@ -370,17 +370,22 @@ def Windows : Prop :=
   ∃ q, ∀ k, ∃ C : Space (s.stages k), Phase.Window s.horizon q (s.early k) C ∧
     ∀ h, InSpace C true (s.normalized k h)
 
+/-- The number `level q c` at the index of the stage `old k i` has rate at most `c λ^(k+1)` at index
+`q` along the index of stage `i`, where `λ = ratio q = (101+q)/100`. -/
+lemma oldLevel (k q : ℕ) (c : ℝ) :
+    Growth s.horizon q (c*(ratio q)^(k+1)) (fun i => level q c (s.old k i).i) := by
+  apply (Growth.grow _ _ _).transfer
+  filter_upwards with i
+  change level q c (s.run (i+1+k)).i =
+    level q (c*(ratio q)^(k+1)) (s.run i).i
+  rw [show (s.run (i+1+k)).i = (s.run i).i + (k+1) by rw [s.indices,s.indices]; omega]
+  unfold level yard
+  rw [pow_add,mul_comm ((ratio q)^(s.run i).i),mul_assoc]
+
 /-- The wavelength of the stage `old k i` has rate at most `-(6/5) (6/5)^(k+1)` at index 19 along
 the index of stage `i`; the factor `6/5` in the power is the ratio at index 19. -/
 lemma waveCost (k : ℕ) : Cost s.horizon (-(6/5)*(ratio 19)^(k+1))
-    (fun i => (s.old k i).wave) := by
-  apply (Growth.grow _ _ _).transfer
-  filter_upwards with i
-  change level 19 (-(6/5)) (s.run (i+1+k)).i =
-    level 19 (-(6/5)*(ratio 19)^(k+1)) (s.run i).i
-  rw [show (s.run (i+1+k)).i = (s.run i).i + (k+1) by rw [s.indices,s.indices]; omega]
-  unfold level yard
-  rw [pow_add,mul_comm ((ratio 19)^(s.run i).i),mul_assoc]
+    (fun i => (s.old k i).wave) := s.oldLevel k 19 (-(6/5))
 
 /-- For every real `q` and every list `l` there is a depth `k` with `-(6/5) (6/5)^(k+1) + |l| q <
 0`: at sufficient depth the small wavelength pays for `|l|` derivatives of rate `q`. -/
@@ -510,18 +515,6 @@ entry `h` from the stage `old k i` to the iterate after `j` Newton rounds, with 
 of that stage. -/
 def finite (k j : ℕ) (h : Piece) : (s.stages k).Fn :=
   fun i => (s.old k i).wave⁻¹ • (s.old k i).finiteDelta j h
-
-/-- The number `level q c` at the index of the stage `old k i` has rate at most `c λ^(k+1)` at index
-`q` along the index of stage `i`, where `λ = ratio q = (101+q)/100`. -/
-lemma oldLevel (k q : ℕ) (c : ℝ) :
-    Growth s.horizon q (c*(ratio q)^(k+1)) (fun i => level q c (s.old k i).i) := by
-  apply (Growth.grow _ _ _).transfer
-  filter_upwards with i
-  change level q c (s.run (i+1+k)).i =
-    level q (c*(ratio q)^(k+1)) (s.run i).i
-  rw [show (s.run (i+1+k)).i = (s.run i).i + (k+1) by rw [s.indices,s.indices]; omega]
-  unfold level yard
-  rw [pow_add,mul_comm ((ratio q)^(s.run i).i),mul_assoc]
 
 /-- Finitely many Newton rounds suffice for each order. For every depth `k`, entry `h` and real `p`
 there is a number `j` of rounds such that the normalized increment minus the normalized finite

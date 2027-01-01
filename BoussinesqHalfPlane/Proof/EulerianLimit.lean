@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: aravindkarthigeyan
 -/
 import BoussinesqHalfPlane.Proof.MaterialLimit
+import BoussinesqWholePlane.Proof.Atlas
 
 /-!
 # The limiting flow map and the Eulerian fields
@@ -142,25 +143,9 @@ open Endpoint Set Metric Filter Topology ContinuousLinearMap Scales
 
 open scoped ContDiff
 
-/-- The continuous linear map `x ↦ F x` of the plane given by a real `2 × 2` matrix `F` stored by
-rows. -/
-def lin (F : Quad ℝ) : Hom Plane Plane := (carrier F.1).prod (carrier F.2)
-
-/-- The linear map `lin F` sends `x` to the matrix-vector product `times F x`. -/
-lemma lin_times (F : Quad ℝ) (x : Plane) : lin F x = times F x := rfl
-
-/-- For a matrix `F` with `det F = 1`, the linear map `lin F` as a continuous linear equivalence of
-the plane, whose inverse is `lin (cof F)`; here `cof F` is the adjugate of `F`. -/
-def linIso {F : Quad ℝ} (one : det F = 1) : Plane ≃L[ℝ] Plane :=
-  ContinuousLinearEquiv.ofContinuousLinearMap (lin F) (lin (cof F))
-    (ContinuousLinearMap.ext fun x => by
-      change lin F (lin (cof F) x) = x
-      rw [lin_times,lin_times,times_cof,one]
-      simp [byScalar])
-    (ContinuousLinearMap.ext fun x => by
-      change lin (cof F) (lin F x) = x
-      rw [lin_times,lin_times,cof_times,one]
-      simp [byScalar])
+/-- The linear map `Atlas.linear F` has the two rows of `F` as its components. -/
+lemma linear_rows (F : Quad ℝ) : Atlas.linear F = (carrier F.1).prod (carrier F.2) :=
+  ContinuousLinearMap.ext fun x => Atlas.linear_on F x
 
 /-- `Inverts f g F` says that `g` is a two-sided inverse of the map `f` of the plane and that `g` is
 differentiable everywhere, with derivative at `y` equal to the adjugate of the matrix `F (g y)`. It
@@ -171,9 +156,9 @@ structure Inverts (f g : Plane → Plane) (F : Plane → Quad ℝ) : Prop where
   left : Function.LeftInverse g f
   /-- `f (g y) = y` for every `y`. -/
   right : Function.RightInverse g f
-  /-- At every `y` the map `g` has the derivative `lin (cof (F (g y)))`, the linear map of the
-  adjugate of `F (g y)`. -/
-  derivative : ∀ y, HasFDerivAt g (lin (cof (F (g y)))) y
+  /-- At every `y` the map `g` has the derivative `Atlas.linear (cof (F (g y)))`, the linear map of
+  the adjugate of `F (g y)`. -/
+  derivative : ∀ y, HasFDerivAt g (Atlas.linear (cof (F (g y)))) y
 
 /-- Global inverse of a map of the plane. Let `f` be of class `C¹`, let its derivative at `y` be the
 matrix `F y` with `det (F y) = 1` for every `y`, and suppose that for every `r` the set `{x | ‖f x‖
@@ -182,7 +167,7 @@ matrix `F y` with `det (F y) = 1` for every `y`, and suppose that for every `r` 
 The last hypothesis makes `f` proper. A proper local homeomorphism is a covering map, and lifting
 the identity through this covering of the simply connected plane gives `g`. -/
 lemma invert {f : Plane → Plane} {F : Plane → Quad ℝ}
-    (a : ContDiff ℝ 1 f) (d : ∀ y, HasFDerivAt f (lin (F y)) y)
+    (a : ContDiff ℝ 1 f) (d : ∀ y, HasFDerivAt f (Atlas.linear (F y)) y)
     (u : ∀ y, det (F y) = 1)
     (b : ∀ r : ℝ, ∃ R : ℝ, ∀ x, ‖f x‖ ≤ r → ‖x‖ ≤ R) :
     ∃ g : Plane → Plane, Inverts f g F := by
@@ -195,7 +180,7 @@ lemma invert {f : Plane → Plane} {F : Plane → Quad ℝ}
     intro x v
     rw [mem_closedBall,dist_zero_right]
     exact z x (t _ v)
-  have der (x : Plane) : HasFDerivAt f (linIso (u x) : Hom Plane Plane) x := d x
+  have der (x : Plane) : HasFDerivAt f (Atlas.invLin (u x) : Hom Plane Plane) x := d x
   have l (x : Plane) : ∃ φ : OpenPartialHomeomorph Plane Plane, x ∈ φ.source ∧ ⇑φ = f :=
     ⟨_,a.contDiffAt.mem_toOpenPartialHomeomorph_source (der x) (by simp),rfl⟩
   have c : IsCoveringMap f := by
@@ -227,7 +212,7 @@ lemma Inverts.lower {f g : Plane → Plane} {F : Plane → Quad ℝ} (e : Invert
     have i := (norm_nonneg _).trans (b (g w))
     apply opNorm_le_bound _ (by positivity)
     intro z
-    rw [lin_times]
+    rw [Atlas.linear_on]
     exact (times_le _ _).trans (by rw [cof_norm];gcongr;exact b _)
   have j := (convex_univ : Convex ℝ (Set.univ : Set Plane)).norm_image_sub_le_of_norm_fderiv_le
     (fun w _ => (e.derivative w).differentiableAt) (fun w _ => k w)
@@ -236,14 +221,15 @@ lemma Inverts.lower {f g : Plane → Plane} {F : Plane → Quad ℝ} (e : Invert
 
 /-- Suppose that at the point `p` the scalar functions `x` and `y` have the derivatives `rebuild .dx
 u` and `rebuild .dy u`, which are the first and second rows of `F - I` with `F = u.1`. Then the map
-`z ↦ z + (x z, y z)` has derivative `lin F` at `p`. -/
+`z ↦ z + (x z, y z)` has derivative `Atlas.linear F` at `p`. -/
 lemma chart_deriv {x y : Plane → ℝ} {p : Plane} {u : RawValues}
     (i : HasFDerivAt x (rebuild .dx u) p) (j : HasFDerivAt y (rebuild .dy u) p) :
-    HasFDerivAt (fun z => z + (x z,y z)) (lin u.1) p := by
-  have q : ContinuousLinearMap.id ℝ Plane + (rebuild .dx u).prod (rebuild .dy u) = lin u.1 := by
+    HasFDerivAt (fun z => z + (x z,y z)) (Atlas.linear u.1) p := by
+  have q : ContinuousLinearMap.id ℝ Plane + (rebuild .dx u).prod (rebuild .dy u) =
+      Atlas.linear u.1 := by
     apply ContinuousLinearMap.ext
     intro z
-    apply Prod.ext <;> simp [rebuild,frameRow,unit,lin,carrier_val,pair] <;> ring
+    apply Prod.ext <;> simp [rebuild,frameRow,unit,linear_rows,carrier_val,pair] <;> ring
   rw [←q]
   exact (hasFDerivAt_id p).add (i.prodMk j)
 
@@ -398,7 +384,7 @@ lemma label_chart (h : t ∈ Ico 0 s.expiry) (x : Plane) : label s t (chart s t 
 derivative the adjugate of the limiting deformation gradient at the label of `x`. Since the
 determinant is one, this is the inverse matrix. -/
 lemma label_deriv (h : t ∈ Ico 0 s.expiry) (x : Plane) :
-    HasFDerivAt (label s t) (lin (cof (deformationLimit s (t,label s t x)))) x := by
+    HasFDerivAt (label s t) (Atlas.linear (cof (deformationLimit s (t,label s t x)))) x := by
   obtain ⟨g,k⟩ := chart_inverts h
   have e : label s t = g := funext fun y =>
     (chart_bijective h).1 ((chart_label h y).trans (k.right y).symm)
@@ -412,7 +398,7 @@ theorem label_c1 (h : t ∈ Ico 0 s.expiry) : ContDiff ℝ 1 (label s t) := by
   obtain ⟨p,rfl⟩ := (chart_bijective h).2 x
   have a : ContDiffAt ℝ 1 (chart s t) p :=
     (contDiff_id.add ((limit_c1 .dx h).prodMk (limit_c1 .dy h))).contDiffAt
-  have d : HasFDerivAt (chart s t) (linIso (unimodular h p) : Hom Plane Plane) p :=
+  have d : HasFDerivAt (chart s t) (Atlas.invLin (unimodular h p) : Hom Plane Plane) p :=
     chart_deriv (limit_deriv .dx h p) (limit_deriv .dy h p)
   exact (a.to_localInverse d (by simp)).congr_of_eventuallyEq
     ((a.hasStrictFDerivAt d (by simp)).localInverse_unique (Eventually.of_forall (label_chart h)))
@@ -425,17 +411,18 @@ theorem velocity_c1 (h : t ∈ Ico 0 s.expiry) : ContDiff ℝ 1 (velocity s t) :
 limiting velocity gradient, the first entry of `gradientLimit s`, at time `t` and the label of
 `x`. -/
 lemma velocity_deriv (h : t ∈ Ico 0 s.expiry) (x : Plane) :
-    HasFDerivAt (velocity s t) (lin (gradientLimit s (t,label s t x)).1) x := by
+    HasFDerivAt (velocity s t) (Atlas.linear (gradientLimit s (t,label s t x)).1) x := by
   let p := (t,label s t x)
   let F := deformationLimit s p
   let M := (gradientLimit s p).1
-  have e : (lin (product M F)).comp (lin (cof F)) = lin M := by
+  have e : (Atlas.linear (product M F)).comp (Atlas.linear (cof F)) = Atlas.linear M := by
     apply ContinuousLinearMap.ext
     intro y
     have j : det F = 1 := unimodular h _
-    rw [comp_apply,lin_times,lin_times,lin_times,times_product,times_cof,j,one_byScalar]
-  change HasFDerivAt (velocity s t) (lin M) x
-  rw [← e]
+    rw [comp_apply,Atlas.linear_on,Atlas.linear_on,Atlas.linear_on,times_product,times_cof,j,
+      one_byScalar]
+  change HasFDerivAt (velocity s t) (Atlas.linear M) x
+  rw [← e,linear_rows (product M F)]
   exact ((limit_deriv .ux h p.2).prodMk (limit_deriv .uy h p.2)).comp x (label_deriv h x)
 
 /-- For `0 ≤ t < s.expiry` the Eulerian clockwise vorticity at `x` equals the limiting material one
@@ -443,7 +430,7 @@ at the label of `x`: `omega s t x = clockwise s (label s t x) t`. -/
 lemma omega_eq (h : t ∈ Ico 0 s.expiry) (x : Plane) :
     omega s t x = clockwise s (label s t x) t := by
   rw [omega,(velocity_deriv h x).fderiv,clockwise,Vortex.spin,neg_sub]
-  simp only [lin,ContinuousLinearMap.prod_apply,carrier_y,carrier_x]
+  simp only [linear_rows,ContinuousLinearMap.prod_apply,carrier_y,carrier_x]
 
 /-- Let `0 ≤ t < s.expiry`. If `g` has compact support and `f x = g (label s t x)` for every
 position `x`, then `f` has compact support, because its support lies in the image of the support of

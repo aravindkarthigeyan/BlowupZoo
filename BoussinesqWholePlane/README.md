@@ -388,8 +388,8 @@ free ([`divergence_H`](Proof/Leray.lean#L299), [`curl_H`](Proof/Leray.lean#L318)
 
 A wave of wavelength $\mu$ changes the displacement by $O(\mu)$ and the gradients by $O(1)$. To keep the
 energy finite it is multiplied by a mask whose restriction to the physical plane has compact support
-([`Canvas`](Proof/Canvas.lean#L736)). Its oscillation is a fixed periodic profile, whose slope is equal to
-one at the centre and has a small negative part ([`profile`](Proof/Canvas.lean#L531)); the smallness of the
+([`Canvas`](Proof/Canvas.lean#L749)). Its oscillation is a fixed periodic profile, whose slope is equal to
+one at the centre and has a small negative part ([`profile`](Proof/Canvas.lean#L558)); the smallness of the
 negative part is needed for the one-sided pressure bound of step 6.
 
 The profile is evaluated at a phase $n\cdot y/\mu$. Instead of composing, the proof adds one real variable
@@ -403,8 +403,8 @@ period in a physical direction.
 
 Functions of the parameters are measured in a norm of Gevrey type,
 $\sum_nr^n(n!)^{-2}\sup\lvert D^nf\rvert$ ([`Bound`](Proof/Fiber.lean#L881)), in two forms: uniformly
-([`Mult`](Proof/Leray.lean#L1043)), and in $L^2$ of the restriction to every translate of the physical plane
-([`Energy`](Proof/Leray.lean#L1032)). A field supported in the mask has the second bound whenever it has the
+([`Mult`](Proof/Leray.lean#L1072)), and in $L^2$ of the restriction to every translate of the physical plane
+([`Energy`](Proof/Leray.lean#L1061)). A field supported in the mask has the second bound whenever it has the
 first ([`energy`](Proof/Footprint.lean#L201)). Conversely, for periodic fields a bound in the Hilbert space
 gives point values, at half the Gevrey radius or less, with a constant that depends on that radius and on
 the number $d$ of added variables but not on the frequency $1/\mu$
@@ -447,7 +447,7 @@ $$
 with $\Pi$ the projection onto `free` and $C$ the spatial derivative of the force
 $\partial_t^2X-\Theta e_2$. It is solved with zero values of $V$ at both ends of the time interval
 $[0,s_j]$ on which the wave is inserted. A one-sided bound on the quadratic form of $C$, which expresses the sign of the
-pressure Hessian, makes the operator coercive ([`pressure_op`](Proof/Leray.lean#L1459)); existence, uniqueness and
+pressure Hessian, makes the operator coercive ([`pressure_op`](Proof/Leray.lean#L1488)); existence, uniqueness and
 bounds are [`strong`](Proof/JacobiStrong.lean#L96) and [`unit_operator`](Proof/JacobiOperator.lean#L138),
 the dependence on parameters is [`gevrey_jacobi`](Proof/JacobiGevrey.lean#L85), and the version on the
 family of planes is [`inverse`](Proof/Field.lean#L1160). Because the correction vanishes at time zero but
@@ -458,13 +458,13 @@ The gradient term created by the update is absorbed in the pressure: the algebra
 [`repair_momentum`](Proof/Displacement.lean#L818).
 
 *The iteration.* One step turns a trial into a trial whose defects are quadratic in the correction
-([`update`](Proof/Newton.lean#L917)). It loses one derivative, which is paid by a smaller radius in the
+([`update`](Proof/Newton.lean#L922)). It loses one derivative, which is paid by a smaller radius in the
 Gevrey norm, at the price $4r/(r-s)^2$ of [`tax`](Proof/Fiber.lean#L1156). With radii decreasing to half
-the initial one the defects decrease geometrically ([`step`](Proof/Dense.lean#L799)) and the corrections
-are summable ([`completes`](Proof/Dense.lean#L961)). In the limit the area defect is zero, because it is
+the initial one the defects decrease geometrically ([`step`](Proof/Dense.lean#L800)) and the corrections
+are summable ([`converge`](Proof/Dense.lean#L971)). In the limit the area defect is zero, because it is
 the limit of divergences of fluxes that tend to zero, and the momentum condition holds, because the
 complement of `free` is closed ([`limit`](Proof/EndpointPlane.lean#L596)). The result is
-[`endpoint`](Proof/Dense.lean#L990): an exact displacement $X+Z$ with $Z$ bounded by the size of the
+[`endpoint`](Proof/Dense.lean#L1007): an exact displacement $X+Z$ with $Z$ bounded by the size of the
 initial defects. The insertion of one wave, with all bounds, is [`insert`](Proof/Insert.lean#L1679), and
 [`advance`](Proof/Zone.lean#L1724) carries the bounds of a stage through one insertion.
 
@@ -687,9 +687,9 @@ Some remarks on what is and is not used.
   ([`smooth_limit`](Proof/Jets.lean#L118)). [`Cascade`](Proof/Limit.lean#L83) in `Limit` is a conditional
   framework for a limit of Eulerian stages. It is never instantiated; the limit of this proof is the
   material one of step 7.
-* The Newton iteration of the main proof is [`endpoint`](Proof/Dense.lean#L990) in `Dense`, whose cost is
+* The Newton iteration of the main proof is [`endpoint`](Proof/Dense.lean#L1007) in `Dense`, whose cost is
   linear in the norm of the embedding $\iota$. An earlier variant with a quadratic cost,
-  [`Initial`](Proof/Newton.lean#L1656) with its [`endpoint`](Proof/EndpointPlane.lean#L721), remains in
+  [`Initial`](Proof/Newton.lean#L1661) with its [`endpoint`](Proof/EndpointPlane.lean#L721), remains in
   `Newton` and `EndpointPlane`. It is not instantiated and the main theorems do not use it.
 * The dependency closure of [Proof/Canvas.lean](Proof/Canvas.lean) has 91 modules: the local model, the
   toolkit, the linear theory and one insertion. It is self-contained and does not depend on the choice of
@@ -790,7 +790,7 @@ the sequence of stages, and the rows for pp. 46 and 63 point at definitions that
   §1.2. The comparison classes of §1.1 are the definitions [`Regular`](Proof/Problem.lean#L230),
   [`ClassicalH2`](Proof/Problem.lean#L250) and [`Maximal`](Proof/Problem.lean#L277).
 * Page 43 constructs a cutoff and a slope. The row points at the structure `Canvas`, whose field `mask`
-  provides the cutoff at every stage. The slope is [`profile`](Proof/Canvas.lean#L531). That the temperature
+  provides the cutoff at every stage. The slope is [`profile`](Proof/Canvas.lean#L558). That the temperature
   stays supported in a fixed square of labels is the field `compact` of [`Core`](Proof/Sym.lean#L1050), and for
   the final solution it is [`confinement`](Proof/Fixed.lean#L319).
 
@@ -806,9 +806,9 @@ the sequence of stages, and the rows for pp. 46 and 63 point at definitions that
 | 8 | From one return to infinitely many | [`Steps` · `run`](Proof/Steps.lean#L444) |
 | 9 | The material equations | [`Displacement` · `area`](Proof/Displacement.lean#L93) |
 | 10 | Removing pressure in the whole-plane Hilbert space | [`Leray` · `divergence_H`](Proof/Leray.lean#L299) |
-| 11 | Why the linearization has a useful sign | [`Leray` · `pressure_op`](Proof/Leray.lean#L1459) |
+| 11 | Why the linearization has a useful sign | [`Leray` · `pressure_op`](Proof/Leray.lean#L1488) |
 | 12 | A family of physical planes | [`Fiber` · `Repeats`](Proof/Fiber.lean#L1391) |
-| 13 | Two estimates for the same field | [`Leray` · `Energy`](Proof/Leray.lean#L1032) |
+| 13 | Two estimates for the same field | [`Leray` · `Energy`](Proof/Leray.lean#L1061) |
 | 14 | How a Hilbert-space solution gives point values | [`Fiber` · `point_exists`](Proof/Fiber.lean#L497) |
 | 15 | A bound independent of the physical frequency | [`Fiber` · `jet_bound`](Proof/Fiber.lean#L1574) |
 | 16 | Localized coefficients and averaging in an angle | [`Angle` · `mean`](Proof/Angle.lean#L769) |
@@ -817,8 +817,8 @@ the sequence of stages, and the rows for pp. 46 and 63 point at definitions that
 | 19 | Uniform parameter derivatives | [`JacobiGevrey` · `gevrey_jacobi`](Proof/JacobiGevrey.lean#L85) |
 | 20 | Solving on each plane and matching the translates | [`Field` · `solve`](Proof/Field.lean#L939) |
 | 21 | What is corrected at the two endpoints? | [`Displacement` · `repair_area`](Proof/Displacement.lean#L521) |
-| 22 | Keeping the inverse available | [`Newton` · `prepare`](Proof/Newton.lean#L1524) |
-| 23 | Counting the derivative loss | [`Dense` · `dense_jet`](Proof/Dense.lean#L400) |
+| 22 | Keeping the inverse available | [`Newton` · `prepare`](Proof/Newton.lean#L1529) |
+| 23 | Counting the derivative loss | [`Dense` · `dense_jet`](Proof/Dense.lean#L401) |
 | 24 | The infinite correction and its remainder | [`EndpointPlane` · `limit`](Proof/EndpointPlane.lean#L596) |
 | 25 | A covector on the entire time interval | [`Footprint` · `coupled_initial`](Proof/Footprint.lean#L1105) |
 | 26 | The one-sided comparison | [`Compare` · `positive`](Proof/Compare.lean#L151) |
@@ -838,7 +838,7 @@ the sequence of stages, and the rows for pp. 46 and 63 point at definitions that
 | 40 | The pressure sign through the entire late interval | [`CovectorSign` · `sign`](Proof/CovectorSign.lean#L135) |
 | 41 | The new inclination and normalization | [`Transit` · `next`](Proof/Transit.lean#L855) |
 | 42 | A small neighborhood in all variables | [`Zone` · `zone`](Proof/Zone.lean#L846) |
-| 43 | A compact cutoff and an almost nonnegative slope | [`Canvas` · `Canvas`](Proof/Canvas.lean#L736) |
+| 43 | A compact cutoff and an almost nonnegative slope | [`Canvas` · `Canvas`](Proof/Canvas.lean#L749) |
 | 44 | Uniform costs after the correction | [`Zone` · `advance`](Proof/Zone.lean#L1724) |
 | 45 | Recovering bounds for the next solution | [`Zone` · `recover`](Proof/Zone.lean#L1346) |
 | 46 | How the returned wave becomes the next shear | [`Transit` · `returned`](Proof/Transit.lean#L1209) |

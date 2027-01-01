@@ -332,55 +332,10 @@ lemma boxMass_norm (p : Plane) (hr : 0 ≤ R) : ‖boxMass p R‖ = (2*R)^2 := b
   rw [norm_indicatorConstLp (by norm_num) (by simp),box_size p hr]
   simp
 
-/-- The product of a bounded continuous function and an `L¹` function is in `L¹`. -/
-lemma product_mem (u : Mass) (b : Coeff) :
-    MemLp (fun y => b y * u y) 1 volume :=
-  (((Lp.memLp u).norm).const_mul ‖b‖).mono'
-    (b.continuous.aestronglyMeasurable.mul (Lp.aestronglyMeasurable u))
-    (Eventually.of_forall fun y => by
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_right (b.norm_coe_le_norm _) (norm_nonneg _))
-
-/-- The product of an `L¹` function `u` and a bounded continuous function `b`, as an element of
-`L¹`. -/
-def product (u : Mass) (b : Coeff) : Mass := (product_mem u b).toLp _
-
-/-- The class `product u b` equals `y ↦ b(y) u(y)` almost everywhere. -/
-lemma product_ae (u : Mass) (b : Coeff) :
-    ⇑(product u b) =ᵐ[volume] fun y => b y * u y :=
-  (product_mem u b).coeFn_toLp
-
-/-- The product satisfies `‖b u‖₁ ≤ ‖u‖₁ ‖b‖`, with the supremum norm of `b`. -/
-lemma product_norm (u : Mass) (b : Coeff) : ‖product u b‖ ≤ ‖u‖*‖b‖ := by
-  rw [mul_comm]
-  apply Lp.norm_le_mul_norm_of_ae_le_mul
-  filter_upwards [product_ae u b] with y h
-  rw [h,norm_mul]
-  exact mul_le_mul_of_nonneg_right (b.norm_coe_le_norm _) (norm_nonneg _)
-
-/-- For fixed `u ∈ L¹`, multiplication `b ↦ b u` as a bounded linear map from bounded continuous
-functions to `L¹`. -/
-def multiply (u : Mass) : Hom Coeff Mass :=
-  (show Coeff →ₗ[ℝ] Mass from
-    { toFun := product u
-      map_add' := by
-        intro b c
-        apply Lp.ext
-        apply (product_ae _ _).trans
-        apply EventuallyEq.trans _ (Lp.coeFn_add _ _).symm
-        filter_upwards [product_ae u b,product_ae u c] with y h l
-        simp [h,l,add_mul]
-      map_smul' := by
-        intro z b
-        apply Lp.ext
-        apply (product_ae _ _).trans
-        apply EventuallyEq.trans _ (Lp.coeFn_smul _ _).symm
-        filter_upwards [product_ae u b] with y h
-        simp [h,mul_assoc] }).mkContinuous ‖u‖ (product_norm u)
-
-/-- The operator norm of `multiply u` is at most the `L¹` norm of `u`. -/
-lemma multiply_norm (u : Mass) : ‖multiply u‖ ≤ ‖u‖ :=
-  opNorm_le_bound _ (norm_nonneg _) (product_norm u)
+/-- For fixed `u ∈ L¹`, the multiplication `b ↦ b u` by bounded continuous functions has operator
+norm at most the `L¹` norm of `u`. -/
+lemma mulLp_flip_norm (u : Mass) : ‖mulLpCLM.flip u‖ ≤ ‖u‖ :=
+  opNorm_le_bound _ (norm_nonneg _) fun b => (mulLp_norm b u).trans_eq (mul_comm _ _)
 
 /-- Let `ρ` vanish at points of norm greater than `R > 0`, and let `f(p) ∈ L¹` represent `y ↦ ρ(y +
 p)` for every `p`. Then for `q` near a fixed `p`, `f(q)` is the product of the indicator function of
@@ -388,11 +343,11 @@ the square of radius `2R` about `-p` and the bounded continuous function `y ↦ 
 lemma local_eq (h : Bound r A ρ)
     (e : ∀ p, ⇑(f p) =ᵐ[volume] fun y => ρ (y+p))
     (hr : 0 < R) (supp : ∀ y, ρ y ≠ 0 → ‖y‖ ≤ R) (p : Plane) :
-    f =ᶠ[𝓝 p] ((multiply (boxMass (-p) (2*R))) ∘ profiles h) := by
+    f =ᶠ[𝓝 p] ((mulLpCLM.flip (boxMass (-p) (2*R))) ∘ profiles h) := by
   filter_upwards [ball_mem_nhds p hr] with q hq
   apply Lp.ext
   apply (e q).trans
-  apply EventuallyEq.trans _ (product_ae (boxMass (-p) (2*R)) (profiles h q)).symm
+  apply EventuallyEq.trans _ (mulLp_ae (profiles h q) (boxMass (-p) (2*R))).symm
   filter_upwards [boxMass_ae (-p) (2*R)] with y hy
   change ρ (y+q) = ρ (q+y) * boxMass (-p) (2*R) y
   rw [hy,add_comm q y]
@@ -415,9 +370,9 @@ theorem bound_of_ae (h : Bound r A ρ)
     Bound r ((4*R)^2*A) f := by
   have j := profiles_bound h
   obtain ⟨a,k,t⟩ := j.jets
-  let L (p : Plane) := multiply (boxMass (-p) (2*R))
+  let L (p : Plane) := mulLpCLM.flip (boxMass (-p) (2*R))
   have l (p : Plane) : ‖L p‖ ≤ (4*R)^2 := by
-    apply (multiply_norm _).trans
+    apply (mulLp_flip_norm _).trans
     rw [boxMass_norm _ (by positivity)]
     exact le_of_eq (by ring)
   have g (p : Plane) : f =ᶠ[𝓝 p] (⇑(L p) ∘ profiles h) := local_eq h e hr supp p

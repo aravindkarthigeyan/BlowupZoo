@@ -37,12 +37,9 @@ abbrev SceneData (P : Type) (T : ℝ) := Tensor P T × Mat P T × Body P T
 functions on `[0, T]` instead of fields on the label space. -/
 abbrev Point (T : ℝ) := Triple (Quad (Line T)) × Quad (Line T) × Triple (Duo (Line T))
 
-/-- The value at the label `p` of a vector field, as a pair of functions of time. -/
-def atVec (p : P) (x : Vec P T) : Duo (Line T) := (x.1 p,x.2 p)
-
 /-- The values at the label `p` of all entries of the data `(J, C, V)`. -/
 def atLabel (p : P) (z : SceneData P T) : Point T :=
-  (on3 (on4 (fun f => f p)) z.1, on4 (fun f => f p) z.2.1, on3 (atVec p) z.2.2)
+  (on3 (on4 (fun f => f p)) z.1, on4 (fun f => f p) z.2.1, on3 (fun x => atVector x p) z.2.2)
 
 /-- The Jacobi expression `linear J C V = Fᵀ (F V)_tt - Cᵀ F V` of the data `z = (J, C, V)`, with `J
 = (F, F_t, F_tt)` and `(F V)_tt` expanded by the Leibniz rule. -/
@@ -61,7 +58,7 @@ def ChangesOnly (S : Set P) (z a : SceneData P T) :=
 variable {A B : Set P} {z a b : SceneData P T}
 
 /-- Two vector fields that have equal values at every label are equal. -/
-lemma at_inj {x y : Vec P T} (h : ∀ p, atVec p x = atVec p y) : x = y :=
+lemma at_inj {x y : Vec P T} (h : ∀ p, atVector x p = atVector y p) : x = y :=
   Prod.ext (funext fun p => congrArg Prod.fst (h p)) (funext fun p => congrArg Prod.snd (h p))
 
 set_option synthInstance.maxSize 2048 in
@@ -208,7 +205,7 @@ lemma supported {S : Set P} (V : Body P T)
     (hY : Three (Both (Inside S)) l.Y) (hy : Both (Inside S) l.y) : l.localOn S V := by
   intro p hp z
   have e : (p,z) ∉ tube S := fun i => hp i.1
-  simp only [atLabel,atVec,scene,Split.star,Split.stress,flowHat,netHat,
+  simp only [atLabel,atVector,scene,Split.star,Split.stress,flowHat,netHat,
     Split.line,Split.side,Split.offset,mark,veil,jetMul,upB,upV,upT,upM,upJ,
     on2,on3,on4,outer,byScalar,Prod.fst_add,Prod.snd_add,Prod.fst_sub,Prod.snd_sub,
     Pi.add_apply,Pi.mul_apply,Pi.sub_apply,up,

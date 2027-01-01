@@ -31,14 +31,8 @@ variable {s : Start} {L t : ℝ}
 t < T` the function `r ↦ u (clampTime h r)` on the real line has the two-sided derivative `v` at
 `t`. -/
 lemma rate_clamped {T : ℝ} {h : 0<T} {u v : Line T} (a : Rate h u v) (k : t ∈ Ioo 0 T) :
-    HasDerivAt (fun r => u (clampTime h r)) (v (clampTime h t)) t := by
-  let z : Time T := ⟨t,Ioo_subset_Icc_self k⟩
-  rw [show clampTime h t = z from clamp_eq h z]
-  apply (contPath_d u v h z).congr_of_eventuallyEq
-  filter_upwards [isOpen_Ioo.mem_nhds k] with r j
-  let p : Time T := ⟨r,Ioo_subset_Icc_self j⟩
-  rw [show clampTime h r = p from clamp_eq h p]
-  exact (a.eq p).symm
+    HasDerivAt (fun r => u (clampTime h r)) (v (clampTime h t)) t :=
+  Temporal.time_derivative a k
 
 /-- For a scene satisfying the pointwise identities `Scene.TrueAt`, the antisymmetric part of the
 acceleration gradient is the horizontal temperature derivative: `(L adj F)₂₁ - (L adj F)₁₂ = g₁`,
@@ -71,10 +65,11 @@ lemma theta_grad (h : t ∈ Ico 0 s.expiry) (x : Plane) :
   let p := (t,label s t x)
   let F := deformationLimit s p
   let g := (gradientLimit s p).2.2
-  have e : (carrier (times (turn F) g)).comp (lin (cof F)) = carrier g := by
+  have e : (carrier (times (turn F) g)).comp (Atlas.linear (cof F)) = carrier g := by
     apply ContinuousLinearMap.ext
     intro y
     have j : det F = 1 := unimodular h _
+    rw [ContinuousLinearMap.comp_apply,Atlas.linear_on]
     change pair (times (turn F) g) (times (cof F) y) = pair g y
     rw [times_pair,turn_turn,times_cof,j,one_byScalar]
   change HasFDerivAt (theta s t) (-(carrier g)) x
@@ -342,28 +337,16 @@ lemma velocity_energy (h : t ∈ Ico 0 s.expiry) (i : Component)
   · exact representative c.b.x u
   exact representative c.b.y u
 
-/-- The determinant of the linear map `lin F` is the determinant of the matrix `F`. -/
-lemma lin_det (F : Quad ℝ) : LinearMap.det (lin F).toLinearMap = det F := by
-  let b := Module.Basis.finTwoProd ℝ
-  have i : (lin F).toLinearMap = Matrix.toLin b b !![F.1.1,F.1.2;F.2.1,F.2.2] := by
-    apply LinearMap.ext
-    intro x
-    change lin F x = _
-    rw [lin_times,Matrix.toLin_finTwoProd_apply]
-    rfl
-  rw [i,LinearMap.det_toLin,Matrix.det_fin_two_of]
-  rfl
-
 /-- Let `0 ≤ t < s.expiry`. A function `g` on the plane is integrable if and only if `y ↦ g (chart s
 t y)` is, because the particle map is a bijection whose derivative has determinant one. -/
 lemma change_variables (h : t ∈ Ico 0 s.expiry) (g : Plane → ℝ) :
     Integrable g volume ↔ Integrable (fun x => g (chart s t x)) volume := by
-  have d (y : Plane) : HasFDerivAt (chart s t) (lin (deformationLimit s (t,y))) y :=
+  have d (y : Plane) : HasFDerivAt (chart s t) (Atlas.linear (deformationLimit s (t,y))) y :=
     chart_deriv (limit_deriv .dx h y) (limit_deriv .dy h y)
-  have u (y : Plane) : (lin (deformationLimit s (t,y))).det = 1 :=
-    (lin_det _).trans (unimodular h _)
+  have u (y : Plane) : (Atlas.linear (deformationLimit s (t,y))).det = 1 :=
+    (Atlas.linear_det _).trans (unimodular h _)
   have i := integrableOn_image_iff_integrableOn_abs_det_fderiv_smul
-    (f:=chart s t) (f':=fun y => lin (deformationLimit s (t,y))) volume MeasurableSet.univ
+    (f:=chart s t) (f':=fun y => Atlas.linear (deformationLimit s (t,y))) volume MeasurableSet.univ
     (fun p _ => (d p).hasFDerivWithinAt) (chart_bijective h).1.injOn g
   rw [Set.image_univ,(chart_bijective h).2.range_eq,integrableOn_univ,integrableOn_univ] at i
   simpa only [u,abs_one,one_smul] using i

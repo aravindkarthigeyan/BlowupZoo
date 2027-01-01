@@ -17,6 +17,9 @@ the single patch to the larger cover formed by this patch and its image under th
 `centerHit` proves that the amplitude response and its first two time derivatives are local with a
 weighted discrepancy of every order, and `RegularOld.hit` states this for the actual coefficients
 whenever `RegularOld` holds at the same depth.
+
+The module also defines the cover and the erasure of each of the two carriers, on restricted time
+intervals (`groupCover`, `groupKeep`) and on the full ones (`bandCover`, `bandKeep`).
 -/
 
 namespace BoussinesqWholePlane.Fiber.CompactRepair.Paired.Start
@@ -28,6 +31,27 @@ open Phase Scales Filter Endpoint
 variable {s : Start} {k m : ℕ} {T : ℕ → ℝ}
   (ht : ∀ i, 0 < T i) (v : ∀ i, T i ≤ (s.old m i).endTime)
   (e : ∀ i, s.stamp (i+1) ≤ T i) (b : k ≤ m)
+
+/-- The cover for the carrier `d` at depth `k` on the time intervals `[0, V i]`, built from the time
+weights `w`: the supports near `(1,1)` and `(-1,-1)` for `d = false`, and near `(1,-1)` and `(-1,1)`
+for `d = true`. -/
+abbrev groupCover {V : ℕ → ℝ} (w : Envelopes s V) (k : ℕ) (hv : ∀ i, 0 < V i)
+    (d : Bool) : Cover (s.atDepth k hv) :=
+  if d then (w.branches hv k).right else (w.branches hv k).left
+
+/-- The erasure for the carrier `d` at depth `k` on the deck with time intervals `[0, V i]`; it sets
+the angles of the other carrier to zero in the last `k` pairs of old angles. -/
+abbrev groupKeep {V : ℕ → ℝ} (w : Envelopes s V) (k : ℕ) (hv : ∀ i, 0 < V i)
+    (d : Bool) : (s.atDepth k hv).Erasure :=
+  if d then (w.branches hv k).keepB k else (w.branches hv k).keepA k
+
+/-- For any time weights `w` on the intervals `[0, V i]`, any depth `k` and either carrier, the
+cover `groupCover` is saturated under the erasure `groupKeep`. -/
+lemma groupSaturation {V : ℕ → ℝ} (hv : ∀ i, 0 < V i) (w : Envelopes s V) (k : ℕ) (d : Bool) :
+    Saturated (groupCover w k hv d) (groupKeep w k hv d) := by
+  cases d
+  · exact (w.saturation hv k).1
+  exact (w.saturation hv k).2
 
 /-- If `k ≤ m` and `T i` is at most the end time of the stage `s.old m i`, then `T i` is at most the
 end time of the earlier stage `s.old k i`, because the end times decrease along the construction. -/
@@ -121,6 +145,19 @@ abbrev pitchEnd (i : ℕ) : (s.old k i).endTime ≤ (s.old k i).endTime := le_rf
 `s.old k i` and the interval from `0` to its end time. -/
 abbrev pitchDeck := s.atDepth k (s.pitchTimes k)
 
+/-- The cover for the carrier `d` at depth `k` over the full time intervals: its supports are the
+labels near `(1,1)` and `(-1,-1)` for `d = false`, and those near `(1,-1)` and `(-1,1)` for `d =
+true`. -/
+abbrev bandCover (d : Bool) : Cover (s.pitchDeck k) :=
+  groupCover (s.weights k (s.pitchTimes k) (s.pitchEnd k)) k (s.pitchTimes k) d
+
+/-- The erasure for the carrier `d` at depth `k`: a linear projection of the labels that sets to
+zero, in each of the last `k` pairs of old angles, the angle of the other carrier. For `d = true` it
+is the projection for `d = false` conjugated by the label map of the reflection `(x₁, x₂) ↦ (x₁,
+-x₂)`. -/
+abbrev bandKeep (d : Bool) : (s.pitchDeck k).Erasure :=
+  groupKeep (s.weights k (s.pitchTimes k) (s.pitchEnd k)) k (s.pitchTimes k) d
+
 /-- At every depth `k` the Gevrey radii `(s.old k i).radius`, at which the insertions are performed,
 are admissible. -/
 lemma pitchRadius : Broad s.horizon (fun i => (s.old k i).radius) := by
@@ -170,7 +207,7 @@ def centerCover : Cover (s.pitchDeck k) where
 /-- The erasure of the inactive angles at depth `k`: the projection `erase k` of the label space of
 `s.old k i`, which sets to zero the second new angle, that of the mirror carrier, in each of the `k`
 most recent insertions and keeps the first. -/
-def centerKeep : (s.pitchDeck k).Erasure := fun i => (s.old k i).deck.erase k
+abbrev centerKeep : (s.pitchDeck k).Erasure := s.bandKeep k false
 
 /-- The single patch at depth `k` is saturated for the erasure `s.centerKeep k`: eventually the
 erasure is a projection of norm at most one, a label lies in the patch exactly when its image does,
@@ -254,7 +291,7 @@ lemma centerAnswer (i : ℕ) :
 /-- The left cover of depth `k` on the full intervals, built from the envelopes of the terminal
 stage `k`. Its support consists of the patch near `(1,1)` and its image under the point reflection,
 near `(-1,-1)`. -/
-def centerMain := ((s.weights k (s.pitchTimes k) (s.pitchEnd k)).branches (s.pitchTimes k) k).left
+abbrev centerMain : Cover (s.pitchDeck k) := s.bandCover k false
 
 /-- The single patch is contained in the support of the cover `s.centerMain k`. -/
 lemma centerInside (i : ℕ) : (s.centerCover k).set i ⊆ (s.centerMain k).set i :=
