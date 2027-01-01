@@ -648,8 +648,9 @@ restatements.
 
 ## How the library is organized
 
-`BoussinesqWholePlane.lean` imports [Proof/Overview.lean](Proof/Overview.lean), [Atlas.lean](Atlas.lean) and
-[Solution.lean](Solution.lean). The folder `Proof/` has 173 modules. Their imports form an almost linear
+The library is every module of this folder, like the other libraries of the repository. [Solution.lean](Solution.lean) and
+[Atlas.lean](Atlas.lean) state the two corollaries, and [Proof/Overview.lean](Proof/Overview.lean) imports every module of the
+proof. The folder `Proof/` has 173 modules. Their imports form an almost linear
 chain, in the following layers.
 
 | Layer | Modules | Content |

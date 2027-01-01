@@ -325,6 +325,8 @@ the whole plane, in `BoussinesqWholePlane/`: the scalar theorem with uniqueness 
 `BoussinesqWholePlane.unforced_blowup` and the same corollary for the solution class of PDEAtlas,
 `BoussinesqWholePlane.pdeAtlas_blowup`. -/
 @[default_target] lean_lib BoussinesqWholePlane where
+  roots := #[]
+  globs := #[.submodules `BoussinesqWholePlane]
   allowNonModules := true
   leanOptions := wholePlaneOptions
 
